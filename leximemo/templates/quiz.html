@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Kvizi</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <a href="{{ url_for('home') }}"
+       class="back-link">← Nazaj</a>
+
+    <h1>Kvizi</h1>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    {% if not state %}
+
+        <form method="POST" class="quiz-setup">
+
+            <label>Izberi jezik</label>
+
+            <select name="language" required>
+
+                {% for language in languages %}
+                    <option value="{{ language }}">
+                        {{ language }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <section class="quiz-mode-card choice-card">
+
+                <h2>Izbira prevoda</h2>
+
+                <p>
+                    Izberi pravilen prevod med
+                    ponujenimi odgovori.
+                </p>
+
+                <button type="submit"
+                        name="action"
+                        value="choice">
+                    Začni kviz
+                </button>
+
+            </section>
+
+            <section class="quiz-mode-card typed-card">
+
+                <h2>Vpisovanje</h2>
+
+                <p>
+                    Preberi prevod in vpiši
+                    pravilno besedo.
+                </p>
+
+                <button type="submit"
+                        name="action"
+                        value="typed">
+                    Začni kviz
+                </button>
+
+            </section>
+
+        </form>
+
+        {% if not languages %}
+            <p class="empty-message">
+                Najprej dodaj besede v slovar.
+            </p>
+        {% endif %}
+
+    {% else %}
+
+        {% if state.feedback %}
+
+            <div class="quiz-feedback
+                {% if state.feedback.correct %}
+                    feedback-correct
+                {% else %}
+                    feedback-wrong
+                {% endif %}">
+
+                {% if state.feedback.correct %}
+                    Pravilno!
+                {% else %}
+                    Napačno. Pravilen odgovor:
+                    {{ state.feedback.answer }}
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+        {% if question %}
+
+            <div class="quiz-progress">
+
+                <div class="progress-track">
+
+                    <div class="progress-fill"
+                         style="width: {{ index / state.questions|length * 100 }}%">
+                    </div>
+
+                </div>
+
+                <strong>
+                    {{ index + 1 }}/{{ state.questions|length }}
+                </strong>
+
+            </div>
+
+            <section class="flashcard">
+
+                {% if state.mode == 'choice' %}
+                    <p>Kaj pomeni?</p>
+                {% else %}
+                    <p>Vpiši pravilno besedo</p>
+                {% endif %}
+
+                <h2>{{ question.prompt }}</h2>
+
+                <small>{{ state.language }}</small>
+
+            </section>
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="action"
+                       value="answer">
+
+                <input type="hidden"
+                       name="question_index"
+                       value="{{ index }}">
+
+                {% if state.mode == 'choice' %}
+
+                    <div class="quiz-options">
+
+                        {% for option in question.options %}
+
+                            <button type="submit"
+                                    name="answer"
+                                    value="{{ option }}"
+                                    class="quiz-option">
+                                {{ option }}
+                            </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <input type="text"
+                           name="answer"
+                           class="typed-answer"
+                           placeholder="Vpiši besedo..."
+                           autocomplete="off"
+                           required>
+
+                    <button type="submit"
+                            class="primary-button">
+                        Preveri odgovor
+                    </button>
+
+                {% endif %}
+
+            </form>
+
+        {% elif result %}
+
+            <section class="quiz-result">
+
+                <h2>Kviz je končan!</h2>
+
+                <div class="result-percent">
+                    {{ result.percent }}%
+                </div>
+
+                <p>
+                    {{ result.correct }} od
+                    {{ result.total }} pravilnih odgovorov
+                </p>
+
+                <div class="progress-track">
+
+                    <div class="progress-fill"
+                         style="width: {{ result.percent }}%">
+                    </div>
+
+                </div>
+
+                <p>
+                    Napačni odgovori:
+                    {{ result.total - result.correct }}
+                </p>
+
+            </section>
+
+        {% endif %}
+
+        <form method="POST" class="reset-quiz">
+
+            <button type="submit"
+                    name="action"
+                    value="reset"
+                    class="primary-button">
+
+                {% if result %}
+                    Nov kviz
+                {% else %}
+                    Končaj kviz
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <nav class="bottom-nav">
+
+        <a href="{{ url_for('home') }}">⌂</a>
+
+        <a href="{{ url_for('dictionary') }}">▤</a>
+
+        <a href="{{ url_for('quiz_page') }}"
+           class="nav-active">ϟ</a>
+
+        <span title="Statistika">▥</span>
+
+    </nav>
+
+</main>
+
+</body>
+</html>

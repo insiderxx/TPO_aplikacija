@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Ponavljanje</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <a href="{{ url_for('home') }}"
+       class="back-link">← Nazaj</a>
+
+    <h1>Dnevno ponavljanje</h1>
+
+    <div class="review-progress">
+
+        <p>Danes ponovljeno: {{ reviewed_today }}</p>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 style="width: {{ [reviewed_today / daily_limit * 100, 100] | min }}%">
+            </div>
+        </div>
+
+        <p>Preostale besede za vajo: {{ remaining }}</p>
+
+    </div>
+
+    {% if word %}
+
+        <section class="flashcard">
+
+            <p>Kaj pomeni?</p>
+
+            <h2>{{ word.word }}</h2>
+
+            {% if word.example %}
+                <em>{{ word.example }}</em>
+            {% endif %}
+
+            <small>{{ word.language }}</small>
+
+            <div id="translation" hidden>
+
+                <hr>
+
+                <h3>{{ word.translation }}</h3>
+
+            </div>
+
+        </section>
+
+        <button id="reveal-button"
+                class="primary-button"
+                onclick="revealTranslation()">
+            Prikaži prevod
+        </button>
+
+        <form method="POST" id="answer-form" hidden>
+
+            <input type="hidden"
+                   name="word_id"
+                   value="{{ word.id }}">
+
+            <div class="answer-buttons">
+
+                <button type="submit"
+                        name="answer"
+                        value="wrong"
+                        class="wrong-button">
+                    Nisem znal
+                </button>
+
+                <button type="submit"
+                        name="answer"
+                        value="correct"
+                        class="correct-button">
+                    Znal sem
+                </button>
+
+            </div>
+
+        </form>
+
+    {% else %}
+
+        <section class="completed-card">
+
+            <h2>Odlično!</h2>
+
+            <p>
+                Za danes ni več besed za dnevno ponavljanje.
+            </p>
+
+            <a href="{{ url_for('home') }}"
+               class="primary-button">
+                Nazaj na domov
+            </a>
+
+            <a href="{{ url_for('dictionary') }}"
+               class="cancel-button">
+                Moj slovar
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<script>
+    function revealTranslation() {
+
+        document.getElementById("translation").hidden = false;
+
+        document.getElementById("reveal-button").hidden = true;
+
+        document.getElementById("answer-form").hidden = false;
+
+    }
+</script>
+
+</body>
+</html>

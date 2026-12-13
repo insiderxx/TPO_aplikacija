@@ -39,9 +39,10 @@
 
             <div class="review-bottom">
                 <span>Besede za vajo</span>
-                <button class="review-button" disabled>
+                <a href="{{ url_for('daily_review') }}"
+                    class="review-button">
                     Začni
-                </button>
+                </a>
             </div>
 
         </section>
@@ -64,7 +65,8 @@
 
             <a href="{{ url_for('dictionary') }}"
                title="Slovar">▤</a>
-            <span title="Kviz">ϟ</span>
+            <a href="{{ url_for('quiz_page') }}"
+               title="Kviz">ϟ</a>
             <span title="Statistika">▥</span>
         </nav>
 

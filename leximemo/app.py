@@ -1,13 +1,21 @@
 from idlelib import query
 
-from flask import Flask, render_template, request, redirect, url_for, abort
+from flask import Flask, render_template, request, redirect, url_for, abort, session
 from pathlib import Path
 from contextlib import closing
+from datetime import date
 
 import db
 import stats
+import review
+import quiz
+import secrets
 
 app = Flask(__name__)
+
+app.secret_key = secrets.token_hex(32)
+
+quiz_sessions = {}
 
 DATABASE = Path(__file__).parent / "leximemo.db"
 
@@ -153,6 +161,202 @@ def delete_word(word_id):
             abort(404)
 
     return redirect(url_for("dictionary"))
+
+@app.route("/review", methods=["GET", "POST"])
+def daily_review():
+    today = date.today()
+
+    with closing(db.connect(DATABASE)) as conn:
+
+        reviewed_today = conn.execute(
+            """
+            SELECT COUNT(DISTINCT word_id) AS n
+            FROM reviews
+            WHERE reviewed_at = ?
+            """,
+            (today.isoformat(),)
+        ).fetchone()["n"]
+
+        remaining = max(
+            0,
+            review.DEFAULT_DAILY_LIMIT - reviewed_today
+        )
+
+        words = review.get_due_words(
+            conn,
+            today=today,
+            limit=remaining
+        )
+
+        current_word = words[0] if words else None
+
+        if request.method == "POST":
+
+            word_id = request.form.get("word_id", type=int)
+            answer = request.form.get("answer")
+
+            if answer not in ("correct", "wrong"):
+                abort(400)
+
+            if current_word is None or current_word["id"] != word_id:
+                return redirect(url_for("daily_review"))
+
+            review.record_answer(
+                conn,
+                word_id,
+                correct=(answer == "correct"),
+                today=today
+            )
+
+            return redirect(url_for("daily_review"))
+
+    return render_template(
+        "review.html",
+        word=current_word,
+        reviewed_today=reviewed_today,
+        daily_limit=review.DEFAULT_DAILY_LIMIT,
+        remaining=len(words)
+    )
+
+@app.route("/quiz", methods=["GET", "POST"])
+def quiz_page():
+
+    token = session.get("quiz_token")
+    state = quiz_sessions.get(token)
+    error = None
+
+    with closing(db.connect(DATABASE)) as conn:
+
+        languages = db.list_languages(conn)
+
+        if request.method == "POST":
+
+            action = request.form.get("action")
+
+            if action in ("choice", "typed"):
+
+                language = request.form.get("language")
+
+                try:
+                    if action == "choice":
+                        questions = quiz.build_choice_quiz(
+                            conn, language
+                        )
+                    else:
+                        questions = quiz.build_typed_quiz(
+                            conn, language
+                        )
+
+                    quiz_sessions.pop(token, None)
+
+                    token = secrets.token_hex(16)
+                    session["quiz_token"] = token
+
+                    quiz_sessions[token] = {
+                        "mode": action,
+                        "language": language,
+                        "questions": questions,
+                        "results": [],
+                        "feedback": None
+                    }
+
+                    return redirect(url_for("quiz_page"))
+
+                except quiz.NotEnoughWordsError as e:
+                    error = str(e)
+                    state = None
+
+            elif action == "answer":
+
+                if state is None:
+                    return redirect(url_for("quiz_page"))
+
+                index = len(state["results"])
+
+                submitted_index = request.form.get(
+                    "question_index", type=int
+                )
+
+                if (
+                    index >= len(state["questions"])
+                    or submitted_index != index
+                ):
+                    return redirect(url_for("quiz_page"))
+
+                question = state["questions"][index]
+                answer = request.form.get("answer", "")
+
+                if state["mode"] == "choice":
+
+                    if answer not in question["options"]:
+                        abort(400)
+
+                    correct = quiz.check_choice_answer(
+                        question, answer
+                    )
+
+                else:
+                    correct = quiz.check_typed_answer(
+                        question, answer
+                    )
+
+                try:
+                    review.record_answer(
+                        conn,
+                        question["word_id"],
+                        correct=correct
+                    )
+
+                except KeyError:
+                    quiz_sessions.pop(token, None)
+                    session.pop("quiz_token", None)
+
+                    return redirect(url_for("quiz_page"))
+
+                state["results"].append(correct)
+
+                state["feedback"] = {
+                    "correct": correct,
+                    "answer": question["correct"]
+                }
+
+                return redirect(url_for("quiz_page"))
+
+            elif action == "reset":
+
+                quiz_sessions.pop(token, None)
+                session.pop("quiz_token", None)
+
+                return redirect(url_for("quiz_page"))
+
+            else:
+                abort(400)
+
+    question = None
+    result = None
+    index = 0
+
+    if state:
+
+        index = len(state["results"])
+
+        if index < len(state["questions"]):
+            question = state["questions"][index]
+        else:
+            result = quiz.score(state["results"])
+
+    return render_template(
+        "quiz.html",
+        languages=languages,
+        state=state,
+        question=question,
+        result=result,
+        index=index,
+        error=error
+    )
+
+if __name__ == "__main__":
+    app.run(debug=True)
 
 if __name__ == "__main__":
     app.run(debug=True)

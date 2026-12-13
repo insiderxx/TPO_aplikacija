@@ -536,3 +536,288 @@ h1 {
 .reset-filters:hover {
     text-decoration: underline;
 }
+
+/* DNEVNO PONAVLJANJE */
+
+[hidden] {
+    display: none !important;
+}
+
+.review-progress {
+    margin-bottom: 24px;
+}
+
+.review-progress p {
+    font-size: 15px;
+    margin: 12px 0;
+}
+
+.review-progress .progress-track {
+    background-color: #ffe3dc;
+    height: 9px;
+}
+
+.flashcard {
+    background-color: #701510;
+    color: white;
+    padding: 38px 24px;
+    border-radius: 28px;
+    text-align: center;
+    margin-bottom: 24px;
+    overflow-wrap: anywhere;
+}
+
+.flashcard p {
+    color: #ffc4b7;
+    font-size: 18px;
+}
+
+.flashcard h2 {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    margin: 24px 0;
+}
+
+.flashcard em {
+    display: block;
+    color: #ffe3dc;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.flashcard small {
+    color: #ffc4b7;
+}
+
+.flashcard hr {
+    border: none;
+    height: 1px;
+    background-color: #a9483d;
+    margin: 24px 0;
+}
+
+.flashcard h3 {
+    font-size: 25px;
+}
+
+.primary-button {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 30px;
+    background-color: #701510;
+    color: white;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.answer-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.wrong-button,
+.correct-button {
+    flex: 1;
+    padding: 16px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.wrong-button {
+    border: 1px solid #701510;
+    background-color: white;
+    color: #701510;
+}
+
+.correct-button {
+    border: 1px solid #701510;
+    background-color: #701510;
+    color: white;
+}
+
+.completed-card {
+    background-color: #ffe3dc;
+    border-radius: 28px;
+    padding: 30px 24px;
+    text-align: center;
+}
+
+.completed-card h2 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    margin-bottom: 18px;
+}
+
+.completed-card p {
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.review-button {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* KVIZI */
+
+.quiz-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.quiz-setup label {
+    font-weight: bold;
+}
+
+.quiz-setup select {
+    width: 100%;
+    padding: 15px;
+    background-color: white;
+    color: #701510;
+    border: 1px solid #ffe3dc;
+    border-radius: 20px;
+    font-size: 17px;
+}
+
+.quiz-mode-card {
+    padding: 26px;
+    border-radius: 28px;
+}
+
+.choice-card {
+    background-color: #701510;
+    color: white;
+}
+
+.typed-card {
+    background-color: #f58370;
+    color: #701510;
+}
+
+.quiz-mode-card h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.quiz-mode-card p {
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.quiz-mode-card button {
+    width: 100%;
+    border: none;
+    border-radius: 30px;
+    background-color: white;
+    color: #701510;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.quiz-progress .progress-track {
+    background-color: #ffe3dc;
+    height: 9px;
+}
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.quiz-option {
+    width: 100%;
+    background-color: white;
+    color: #201313;
+    border: 1px solid #ffe3dc;
+    border-radius: 35px;
+    padding: 20px 24px;
+    text-align: left;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.quiz-option:hover {
+    background-color: #ffe3dc;
+    border-color: #f58370;
+}
+
+.typed-answer {
+    width: 100%;
+    padding: 18px;
+    background-color: white;
+    border: 1px solid #ffe3dc;
+    border-radius: 25px;
+    font-size: 19px;
+    margin-bottom: 16px;
+    outline-color: #f58370;
+}
+
+.quiz-feedback {
+    padding: 15px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.feedback-correct {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.feedback-wrong {
+    background-color: #ffe3dc;
+    color: #701510;
+}
+
+.quiz-result {
+    background-color: #ffe3dc;
+    padding: 30px 24px;
+    border-radius: 28px;
+    text-align: center;
+}
+
+.quiz-result h2 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+}
+
+.result-percent {
+    font-family: Georgia, serif;
+    font-size: 76px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.quiz-result p {
+    margin: 20px 0;
+    line-height: 1.5;
+}
+
+.reset-quiz {
+    margin-top: 24px;
+}
+
+.reset-quiz button {
+    background-color: #ffe3dc;
+    color: #701510;
+}
