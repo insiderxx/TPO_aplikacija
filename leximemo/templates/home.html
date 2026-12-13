@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Domov</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+    <main class="home-container">
+
+        <header class="home-header">
+            <span class="menu-icon">☰</span>
+            <div class="profile-icon">L</div>
+        </header>
+
+        <h1>Tvoje učenje</h1>
+
+        <div class="home-tabs">
+            <span class="active-tab">Danes</span>
+        </div>
+
+        <section class="review-card">
+
+            <p>Današnje ponavljanje</p>
+
+            <div class="due-count">
+                <strong>{{ due_words }}</strong>
+                <span>besed čaka nate</span>
+            </div>
+
+            <hr>
+
+            <div class="review-bottom">
+                <span>Besede za vajo</span>
+                <button class="review-button" disabled>
+                    Začni
+                </button>
+            </div>
+
+        </section>
+
+        <section class="streak-card">
+
+            <p>Zaporedni dnevi</p>
+
+            <h2>{{ streak }} dni niza</h2>
+
+            <div class="word-counter">
+                {{ total_words }} besed v slovarju
+            </div>
+
+        </section>
+
+        <nav class="bottom-nav">
+            <a href="{{ url_for('home') }}"
+               class="nav-active">⌂</a>
+
+            <a href="{{ url_for('dictionary') }}"
+               title="Slovar">▤</a>
+            <span title="Kviz">ϟ</span>
+            <span title="Statistika">▥</span>
+        </nav>
+
+    </main>
+
+</body>
+</html>

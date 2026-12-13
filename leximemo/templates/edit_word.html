@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Uredi besedo</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <a href="{{ url_for('dictionary') }}"
+       class="back-link">← Nazaj</a>
+
+    <h1>Uredi besedo</h1>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" class="word-form">
+
+        <label>Beseda</label>
+        <input name="word"
+               value="{{ word.word }}" required>
+
+        <label>Prevod</label>
+        <input name="translation"
+               value="{{ word.translation }}" required>
+
+        <label>Jezik</label>
+        <input value="{{ word.language }}" readonly>
+
+        <label>Primer uporabe</label>
+        <textarea name="example">{{ word.example or '' }}</textarea>
+
+        <label>Kategorija</label>
+        <input name="category"
+               value="{{ word.category or '' }}">
+
+        <label>Naslov izvora</label>
+        <input name="source_title"
+               value="{{ word.source_title or '' }}">
+
+        <label>Vrsta izvora</label>
+        <select name="source_kind">
+
+            <option value="knjiga"
+                {% if word.source_kind == 'knjiga' %}
+                    selected
+                {% endif %}>
+                Knjiga
+            </option>
+
+            <option value="film"
+                {% if word.source_kind == 'film' %}
+                    selected
+                {% endif %}>
+                Film
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Shrani spremembe
+        </button>
+
+        <a href="{{ url_for('dictionary') }}"
+           class="cancel-button">
+            Prekliči
+        </a>
+
+    </form>
+
+</main>
+
+</body>
+</html>

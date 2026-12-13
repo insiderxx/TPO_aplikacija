@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Slovar</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <header class="home-header">
+        <span class="menu-icon">☰</span>
+        <div class="profile-icon">L</div>
+    </header>
+
+    <h1>Moj slovar</h1>
+
+    <form method="GET" class="filter-form">
+
+    <div class="search-form">
+
+        <input type="search"
+               name="query"
+               value="{{ query }}"
+               placeholder="Išči med besedami">
+
+        <button type="submit"
+        name="source_kind"
+        value="{{ selected_kind }}">Išči</button>
+
+    </div>
+
+    <div class="source-filters">
+
+        <button type="submit"
+                name="source_kind"
+                value=""
+                class="{% if not selected_kind %}selected{% endif %}">
+            Vse
+        </button>
+
+        <button type="submit"
+                name="source_kind"
+                value="knjiga"
+                class="{% if selected_kind == 'knjiga' %}selected{% endif %}">
+            Knjige
+        </button>
+
+        <button type="submit"
+                name="source_kind"
+                value="film"
+                class="{% if selected_kind == 'film' %}selected{% endif %}">
+            Filmi
+        </button>
+
+    </div>
+
+    <input type="hidden"
+           id="current-kind"
+           value="{{ selected_kind }}">
+
+    <div class="advanced-filters">
+
+        <select name="language">
+
+            <option value="">Vsi jeziki</option>
+
+            {% for language in languages %}
+                <option value="{{ language }}"
+                    {% if language == selected_language %}
+                        selected
+                    {% endif %}>
+                    {{ language }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <select name="category">
+
+            <option value="">Vse kategorije</option>
+
+            {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if category == selected_category %}
+                        selected
+                    {% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <select name="source_title">
+
+                <option value="">Vsi izvori</option>
+
+                {% for source in sources %}
+                    <option value="{{ source }}"
+                        {% if source == selected_source %}
+                            selected
+                        {% endif %}>
+                        {{ source }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    name="source_kind"
+                    value="{{ selected_kind }}">
+                Uporabi filtre
+            </button>
+
+            <a href="{{ url_for('dictionary') }}"
+                class="reset-filters">
+                Počisti filtre
+            </a>
+
+        </div>
+
+    </form>
+
+    <details class="add-word-panel" {% if error %}open{% endif %}>
+
+        <summary>+ Dodaj besedo</summary>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" class="word-form">
+
+            <label>Beseda</label>
+            <input name="word" required>
+
+            <label>Prevod</label>
+            <input name="translation" required>
+
+            <label>Jezik</label>
+            <input name="language"
+                   placeholder="angleščina" required>
+
+            <label>Primer uporabe</label>
+            <textarea name="example"></textarea>
+
+            <label>Kategorija</label>
+            <input name="category">
+
+            <label>Naslov izvora</label>
+            <input name="source_title">
+
+            <label>Vrsta izvora</label>
+            <select name="source_kind">
+                <option value="knjiga">Knjiga</option>
+                <option value="film">Film</option>
+            </select>
+
+            <button type="submit">Shrani besedo</button>
+
+        </form>
+
+    </details>
+
+    <div class="word-list">
+
+        {% for word in words %}
+
+            <article class="word-card level-{{ word.level }}">
+
+                <div class="word-card-header">
+
+                    <h2>{{ word.word }}</h2>
+
+                    {% if word.source_kind %}
+                        <span class="source-tag">
+                            {{ word.source_kind }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <p>{{ word.translation }}</p>
+
+                <small>{{ word.language }}</small>
+
+                <div class="word-progress">
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width: {{ word.level * 20 }}%">
+                        </div>
+                    </div>
+
+                    <span>
+                        {% if word.level == 1 %}
+                            novo
+                        {% elif word.level == 5 %}
+                            znam
+                        {% else %}
+                            učim se
+                        {% endif %}
+                    </span>
+
+                </div>
+                <div class="word-actions">
+
+                <a href="{{ url_for('edit_word', word_id=word.id) }}"
+                class="edit-button">
+                    Uredi
+                </a>
+
+                <form method="POST"
+                    action="{{ url_for('delete_word', word_id=word.id) }}"
+                    onsubmit="return confirm('Ali res želiš izbrisati to besedo?');">
+
+                    <button type="submit" class="delete-button">
+                        Izbriši
+                    </button>
+
+                </form>
+
+            </div>
+            </article>
+
+        {% else %}
+
+            <p class="empty-message">
+                Ni najdenih besed.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <nav class="bottom-nav">
+
+        <a href="{{ url_for('home') }}">⌂</a>
+
+        <a href="{{ url_for('dictionary') }}"
+           class="nav-active">▤</a>
+
+        <span title="Kviz">ϟ</span>
+        <span title="Statistika">▥</span>
+
+    </nav>
+
+</main>
+
+</body>
+</html>
