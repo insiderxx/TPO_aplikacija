@@ -1,0 +1,78 @@
+<header class="home-header">
+
+    <details class="hamburger-menu">
+
+        <summary class="menu-icon"
+                 aria-label="Odpri ali zapri meni">
+            <span class="menu-open-icon">☰</span>
+            <span class="menu-close-icon">✕</span>
+        </summary>
+
+        <nav class="menu-panel" aria-label="Glavni meni">
+
+            <div class="menu-user">
+
+                <div class="menu-avatar">
+                    {{ g.user.username[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ g.user.username }}</strong>
+                    <p>LexiMemo uporabnik</p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <a href="{{ url_for('home') }}">
+                <span>⌂</span> Domov
+            </a>
+
+            <a href="{{ url_for('dictionary') }}">
+                <span>▤</span> Moj slovar
+            </a>
+
+            <a href="{{ url_for('daily_review') }}">
+                <span>↻</span> Dnevno ponavljanje
+            </a>
+
+            <a href="{{ url_for('quiz_page') }}">
+                <span>ϟ</span> Kviz
+            </a>
+
+            <a href="{{ url_for('statistics_page') }}">
+                <span>▥</span> Statistika
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                <span>●</span> Moj profil
+            </a>
+
+            <hr>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="menu-logout">
+                    <span>↪</span> Odjava
+                </button>
+
+            </form>
+
+        </nav>
+
+    </details>
+
+    <a href="{{ url_for('profile') }}"
+       class="profile-icon"
+       title="Moj profil">
+        {{ g.user.username[0] | upper }}
+    </a>
+
+</header>

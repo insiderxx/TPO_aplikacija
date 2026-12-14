@@ -15,16 +15,7 @@
 
 <main class="home-container">
 
-    <header class="home-header">
-        <span class="menu-icon">☰</span>
-        <a href="{{ url_for('profile') }}"
-            class="profile-icon"
-            title="Moj profil">
-
-            {{ g.user.username[0] | upper }}
-
-        </a>
-    </header>
+    {% include 'header.html' %}
 
     <h1>Moj slovar</h1>
 
