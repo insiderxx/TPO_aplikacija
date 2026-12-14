@@ -65,6 +65,13 @@
                 Film
             </option>
 
+            <option value="serija"
+                {% if word.source_kind == 'serija' %}
+                    selected
+                {% endif %}>
+                Serija
+            </option>
+
         </select>
 
         <button type="submit">

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS sources (
     id    INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
-    kind  TEXT NOT NULL CHECK (kind IN ('knjiga', 'film')),
+    kind  TEXT NOT NULL CHECK (kind IN ('knjiga', 'film', 'serija')),
     UNIQUE (title, kind)
 );
 CREATE TABLE IF NOT EXISTS words (
@@ -50,11 +50,21 @@ class DuplicateWordError(Exception):
 
 def connect(path="leximemo.db"):
     """Odpre bazo (ali jo ustvari) in zagotovi, da tabele obstajajo."""
+
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")  # da deluje brisanje povezanih vaj
-    conn.executescript(SCHEMA)
-    return conn
+
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.executescript(SCHEMA)
+
+        _migrate_sources(conn)
+
+        return conn
+
+    except Exception:
+        conn.close()
+        raise
 
 
 # ---- pomožne funkcije (jezik, kategorija, izvor se ustvarijo ob prvi uporabi) ----
@@ -88,8 +98,8 @@ def add_word(conn, word, translation, language, example=None, category=None,
     if not word or not translation or not language:
         raise ValueError("Beseda, prevod in jezik so obvezni.")
     source_title = _clean(source_title)
-    if source_title and source_kind not in ("knjiga", "film"):
-        raise ValueError("Izvor mora biti 'knjiga' ali 'film'.")
+    if source_title and source_kind not in ("knjiga", "film", "serija"):
+        raise ValueError("Izvor mora biti 'knjiga', 'film' ali 'serija'.")
 
     lang_id = _get_or_create(conn, "languages", "name", language)
     cat_id = _get_or_create(conn, "categories", "name", _clean(category)) if _clean(category) else None
@@ -116,8 +126,8 @@ def update_word(conn, word_id, word, translation, example=None, category=None,
     if not word or not translation:
         raise ValueError("Beseda in prevod sta obvezna.")
     source_title = _clean(source_title)
-    if source_title and source_kind not in ("knjiga", "film"):
-        raise ValueError("Izvor mora biti 'knjiga' ali 'film'.")
+    if source_title and source_kind not in ("knjiga", "film", "serija"):
+        raise ValueError("Izvor mora biti 'knjiga', 'film' ali 'serija'.")
     cat_id = _get_or_create(conn, "categories", "name", _clean(category)) if _clean(category) else None
     src_id = _get_or_create_source(conn, source_title, source_kind) if source_title else None
     try:
@@ -179,3 +189,54 @@ def list_categories(conn):
 
 def list_sources(conn):
     return [dict(r) for r in conn.execute("SELECT title, kind FROM sources ORDER BY title")]
+
+def _migrate_sources(conn):
+    """Omogoči serije tudi v obstoječih podatkovnih bazah."""
+
+    schema = conn.execute(
+        "SELECT sql FROM sqlite_master "
+        "WHERE type = 'table' AND name = 'sources'"
+    ).fetchone()["sql"]
+
+    if "'serija'" in schema:
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        conn.execute("""
+            CREATE TABLE sources_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                kind TEXT NOT NULL
+                    CHECK (kind IN ('knjiga', 'film', 'serija')),
+                UNIQUE (title, kind)
+            )
+        """)
+
+        conn.execute("""
+            INSERT INTO sources_new (id, title, kind)
+            SELECT id, title, kind FROM sources
+        """)
+
+        conn.execute("DROP TABLE sources")
+
+        conn.execute(
+            "ALTER TABLE sources_new RENAME TO sources"
+        )
+
+        if conn.execute("PRAGMA foreign_key_check").fetchall():
+            raise sqlite3.IntegrityError(
+                "Napaka pri migraciji izvora."
+            )
+
+        conn.commit()
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")

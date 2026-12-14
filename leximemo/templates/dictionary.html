@@ -60,6 +60,13 @@
             Filmi
         </button>
 
+        <button type="submit"
+                name="source_kind"
+                value="serija"
+                class="{% if selected_kind == 'serija' %}selected{% endif %}">
+            Serije
+        </button>
+
     </div>
 
     <input type="hidden"
@@ -161,6 +168,7 @@
             <select name="source_kind">
                 <option value="knjiga">Knjiga</option>
                 <option value="film">Film</option>
+                <option value="serija">Serija</option>
             </select>
 
             <button type="submit">Shrani besedo</button>
