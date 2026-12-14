@@ -1,5 +1,3 @@
-from idlelib import query
-
 from flask import Flask, render_template, request, redirect, url_for, abort, session
 from pathlib import Path
 from contextlib import closing
@@ -355,8 +353,53 @@ def quiz_page():
         error=error
     )
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.route("/statistics")
+def statistics_page():
+
+    period = request.args.get("period", "week")
+
+    if period not in ("week", "month"):
+        period = "week"
+
+    days = 30 if period == "month" else 7
+
+    with closing(db.connect(DATABASE)) as conn:
+
+        counts = stats.word_counts(conn)
+        streak = stats.practice_streak(conn)
+        hardest = stats.hardest_words(conn)
+        due_words = stats.count_due_words(conn)
+
+        activity = stats.daily_activity(conn, days)
+        answers = stats.answer_counts(conn)
+
+    total = counts["total"]
+    mastered = counts["mastered"]
+
+    progress = round(mastered / total * 100) if total else 0
+
+    reviewed = sum(day["count"] for day in activity)
+
+    max_activity = max(
+        (day["count"] for day in activity),
+        default=0
+    ) or 1
+
+    return render_template(
+        "statistics.html",
+        period=period,
+        total=total,
+        mastered=mastered,
+        progress=progress,
+        streak=streak,
+        hardest=hardest,
+        due_words=due_words,
+        activity=activity,
+        reviewed=reviewed,
+        max_activity=max_activity,
+        answers=answers
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
+

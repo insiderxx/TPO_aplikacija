@@ -821,3 +821,169 @@ h1 {
     background-color: #ffe3dc;
     color: #701510;
 }
+
+/* STATISTIKA */
+
+.statistics-tabs {
+    display: flex;
+    gap: 10px;
+    background-color: #ffe3dc;
+    padding: 5px;
+    border-radius: 30px;
+    margin-bottom: 24px;
+}
+
+.statistics-tabs a {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    color: #701510;
+    padding: 12px;
+    border-radius: 25px;
+}
+
+.statistics-tabs a.selected {
+    background-color: #701510;
+    color: white;
+    font-weight: bold;
+}
+
+.activity-card {
+    background-color: #fff1ed;
+    border-radius: 28px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.activity-card h2 {
+    font-family: Georgia, serif;
+    font-size: 64px;
+    margin: 12px 0;
+}
+
+.activity-card p,
+.activity-card span {
+    color: #785c58;
+}
+
+.activity-chart {
+    display: flex;
+    gap: 5px;
+    margin-top: 30px;
+    align-items: flex-end;
+}
+
+.chart-column {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.chart-bar-area {
+    height: 140px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background-color: #ffe3dc;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.chart-bar {
+    width: 100%;
+    background-color: #701510;
+    border-radius: 6px;
+}
+
+.chart-column small {
+    display: block;
+    font-size: 10px;
+    margin-top: 8px;
+}
+
+.chart-dates {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.learning-progress-card {
+    background-color: #f58370;
+    padding: 25px;
+    border-radius: 28px;
+    margin-bottom: 20px;
+}
+
+.learning-progress-card h2 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    margin: 14px 0 20px;
+}
+
+.learning-progress-card .progress-track {
+    height: 10px;
+    margin-bottom: 12px;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.statistics-small-card {
+    background-color: #ffe3dc;
+    border-radius: 22px;
+    padding: 20px;
+}
+
+.statistics-small-card p {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.statistics-small-card h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+}
+
+.hardest-section > h2 {
+    font-family: Georgia, serif;
+    margin-bottom: 18px;
+}
+
+.hardest-word {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background-color: #fff1ed;
+    padding: 18px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+
+.hardest-word div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hardest-word h3 {
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.hardest-word p {
+    font-size: 14px;
+    color: #785c58;
+}
+
+.hardest-word span {
+    white-space: nowrap;
+    background-color: #ffe3dc;
+    border-radius: 20px;
+    padding: 8px 12px;
+    font-size: 13px;
+}

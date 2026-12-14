@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Statistika</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <header class="home-header">
+        <span class="menu-icon">☰</span>
+        <div class="profile-icon">L</div>
+    </header>
+
+    <h1>Statistika</h1>
+
+    <div class="statistics-tabs">
+
+        <a href="{{ url_for('statistics_page', period='week') }}"
+           class="{% if period == 'week' %}selected{% endif %}">
+            Teden
+        </a>
+
+        <a href="{{ url_for('statistics_page', period='month') }}"
+           class="{% if period == 'month' %}selected{% endif %}">
+            Mesec
+        </a>
+
+    </div>
+
+    <section class="activity-card">
+
+        <p>
+            {% if period == 'week' %}
+                Odgovori v zadnjih 7 dneh
+            {% else %}
+                Odgovori v zadnjih 30 dneh
+            {% endif %}
+        </p>
+
+        <h2>{{ reviewed }}</h2>
+
+        <span>odgovorov</span>
+
+        <div class="activity-chart">
+
+            {% for day in activity %}
+
+                <div class="chart-column">
+
+                    <div class="chart-bar-area">
+
+                        <div class="chart-bar"
+                             title="{{ day.label }}: {{ day.count }}"
+                             style="height: {{ day.count / max_activity * 100 }}%">
+                        </div>
+
+                    </div>
+
+                    {% if period == 'week' %}
+                        <small>{{ day.label }}</small>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if period == 'month' %}
+            <div class="chart-dates">
+                <small>{{ activity[0].label }}</small>
+                <small>{{ activity[-1].label }}</small>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <section class="learning-progress-card">
+
+        <p>Napredek slovarja</p>
+
+        <h2>{{ mastered }} od {{ total }} besed znaš</h2>
+
+        <div class="progress-track">
+
+            <div class="progress-fill"
+                 style="width: {{ progress }}%">
+            </div>
+
+        </div>
+
+        <strong>{{ progress }} % osvojeno</strong>
+
+    </section>
+
+    <div class="statistics-grid">
+
+        <article class="statistics-small-card">
+            <p>Serija dni</p>
+            <h2>{{ streak }} dni</h2>
+        </article>
+
+        <article class="statistics-small-card">
+            <p>Uspešnost</p>
+            <h2>{{ answers.percent }} %</h2>
+        </article>
+
+        <article class="statistics-small-card">
+            <p>Pravilni odgovori</p>
+            <h2>{{ answers.correct }}</h2>
+        </article>
+
+        <article class="statistics-small-card">
+            <p>Napačni odgovori</p>
+            <h2>{{ answers.wrong }}</h2>
+        </article>
+
+    </div>
+
+    <section class="hardest-section">
+
+        <h2>Najtežje besede</h2>
+
+        {% for word in hardest %}
+
+            <article class="hardest-word">
+
+                <div>
+                    <h3>{{ word.word }}</h3>
+                    <p>{{ word.translation }}</p>
+                </div>
+
+                <span>{{ word.wrong_count }} napak</span>
+
+            </article>
+
+        {% else %}
+
+            <p class="empty-message">
+                Zaenkrat ni težkih besed.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <nav class="bottom-nav">
+
+        <a href="{{ url_for('home') }}"
+           title="Domov">⌂</a>
+
+        <a href="{{ url_for('dictionary') }}"
+           title="Slovar">▤</a>
+
+        <a href="{{ url_for('quiz_page') }}"
+           title="Kviz">ϟ</a>
+
+        <a href="{{ url_for('statistics_page') }}"
+           class="nav-active"
+           title="Statistika">▥</a>
+
+    </nav>
+
+</main>
+
+</body>
+</html>

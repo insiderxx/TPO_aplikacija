@@ -113,3 +113,60 @@ def count_due_words(conn, today=None, language=None):
         sql += " AND l.name = ?"
         params.append(language)
     return conn.execute(sql, params).fetchone()["n"]
+
+def daily_activity(conn, days=7, today=None):
+    """Vrne število odgovorov za vsak dan izbranega obdobja."""
+
+    today = today or date.today()
+    start = today - timedelta(days=days - 1)
+
+    rows = conn.execute(
+        """
+        SELECT reviewed_at, COUNT(*) AS n
+        FROM reviews
+        WHERE reviewed_at BETWEEN ? AND ?
+        GROUP BY reviewed_at
+        """,
+        (start.isoformat(), today.isoformat())
+    ).fetchall()
+
+    counts = {
+        row["reviewed_at"]: row["n"]
+        for row in rows
+    }
+
+    activity = []
+
+    for i in range(days):
+        day = start + timedelta(days=i)
+
+        activity.append({
+            "label": day.strftime("%d.%m."),
+            "count": counts.get(day.isoformat(), 0)
+        })
+
+    return activity
+
+
+def answer_counts(conn):
+    """Vrne število pravilnih in napačnih odgovorov."""
+
+    row = conn.execute(
+        """
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(correct), 0) AS correct
+        FROM reviews
+        """
+    ).fetchone()
+
+    total = row["total"]
+    correct = row["correct"]
+
+    return {
+        "total": total,
+        "correct": correct,
+        "wrong": total - correct,
+        "percent": round(correct / total * 100)
+                   if total else 0
+    }
