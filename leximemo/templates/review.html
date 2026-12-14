@@ -65,6 +65,9 @@
         </button>
 
         <form method="POST" id="answer-form" hidden>
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
             <input type="hidden"
                    name="word_id"

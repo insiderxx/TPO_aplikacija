@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, abort, session
+from flask import Flask, render_template, request, redirect, url_for, abort, session, g
 from pathlib import Path
 from contextlib import closing
 from datetime import date
@@ -8,14 +8,79 @@ import stats
 import review
 import quiz
 import secrets
+import accounts
 
 app = Flask(__name__)
 
-app.secret_key = secrets.token_hex(32)
+DATA_DIR = Path(app.instance_path)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+USERS_DIR = DATA_DIR / "users"
+USERS_DIR.mkdir(exist_ok=True)
+
+ACCOUNTS_DATABASE = DATA_DIR / "users.db"
+
+SECRET_FILE = DATA_DIR / "secret.key"
+
+if not SECRET_FILE.exists():
+    SECRET_FILE.write_bytes(secrets.token_bytes(32))
+
+app.secret_key = SECRET_FILE.read_bytes()
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax"
+)
 
 quiz_sessions = {}
 
-DATABASE = Path(__file__).parent / "leximemo.db"
+@app.template_global()
+def csrf_token():
+
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+
+    return session["csrf_token"]
+
+
+@app.before_request
+def protect_pages():
+
+    user_id = session.get("user_id")
+
+    g.user = (
+        accounts.get_user(ACCOUNTS_DATABASE, user_id)
+        if user_id is not None
+        else None
+    )
+
+    if request.method == "POST":
+
+        expected = session.get("csrf_token", "")
+        received = request.form.get("csrf_token", "")
+
+        if not expected or not secrets.compare_digest(
+            expected.encode(), received.encode()
+        ):
+            abort(400)
+
+    public_pages = (
+        "index", "login", "register", "static"
+    )
+
+    if (
+        request.endpoint is not None
+        and request.endpoint not in public_pages
+        and g.user is None
+    ):
+        return redirect(url_for("login"))
+
+
+def user_database():
+    if g.user is None:
+        abort(401)
+
+    return USERS_DIR / f"{g.user['id']}.db"
 
 
 @app.route("/")
@@ -25,7 +90,7 @@ def index():
 
 @app.route("/home")
 def home():
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
         counts = stats.word_counts(conn)
         streak = stats.practice_streak(conn)
         due_words = stats.count_due_words(conn)
@@ -48,7 +113,7 @@ def dictionary():
     source_title = request.args.get("source_title", "")
     source_kind = request.args.get("source_kind", "")
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
 
         if request.method == "POST":
             try:
@@ -109,7 +174,7 @@ def dictionary():
 def edit_word(word_id):
     error = None
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
         words = db.list_words(conn)
 
         word = next(
@@ -152,7 +217,7 @@ def edit_word(word_id):
 @app.route("/dictionary/delete/<int:word_id>", methods=["POST"])
 def delete_word(word_id):
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
         try:
             db.delete_word(conn, word_id)
         except KeyError:
@@ -164,7 +229,7 @@ def delete_word(word_id):
 def daily_review():
     today = date.today()
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
 
         reviewed_today = conn.execute(
             """
@@ -223,7 +288,7 @@ def quiz_page():
     state = quiz_sessions.get(token)
     error = None
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
 
         languages = db.list_languages(conn)
 
@@ -363,7 +428,7 @@ def statistics_page():
 
     days = 30 if period == "month" else 7
 
-    with closing(db.connect(DATABASE)) as conn:
+    with closing(db.connect(user_database())) as conn:
 
         counts = stats.word_counts(conn)
         streak = stats.practice_streak(conn)
@@ -398,6 +463,108 @@ def statistics_page():
         reviewed=reviewed,
         max_activity=max_activity,
         answers=answers
+    )
+
+def clear_login_session():
+
+    quiz_sessions.pop(session.get("quiz_token"), None)
+    session.clear()
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    error = None
+
+    if g.user:
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+
+        try:
+
+            if password != confirm:
+                raise ValueError("Gesli se ne ujemata.")
+
+            user_id = accounts.register_user(
+                ACCOUNTS_DATABASE,
+                username,
+                password
+            )
+
+            clear_login_session()
+            session["user_id"] = user_id
+
+            return redirect(url_for("home"))
+
+        except ValueError as e:
+            error = str(e)
+
+    return render_template(
+        "auth.html",
+        mode="register",
+        error=error
+    )
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    error = None
+
+    if g.user:
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        user_id = accounts.authenticate(
+            ACCOUNTS_DATABASE,
+            username,
+            password
+        )
+
+        if user_id is not None:
+
+            clear_login_session()
+            session["user_id"] = user_id
+
+            return redirect(url_for("home"))
+
+        error = "Napačno uporabniško ime ali geslo."
+
+    return render_template(
+        "auth.html",
+        mode="login",
+        error=error
+    )
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+
+    clear_login_session()
+
+    return redirect(url_for("login"))
+
+
+@app.route("/profile")
+def profile():
+
+    with closing(db.connect(user_database())) as conn:
+        counts = stats.word_counts(conn)
+        streak = stats.practice_streak(conn)
+
+    return render_template(
+        "profile.html",
+        counts=counts,
+        streak=streak
     )
 
 if __name__ == "__main__":

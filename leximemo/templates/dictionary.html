@@ -17,7 +17,13 @@
 
     <header class="home-header">
         <span class="menu-icon">☰</span>
-        <div class="profile-icon">L</div>
+        <a href="{{ url_for('profile') }}"
+            class="profile-icon"
+            title="Moj profil">
+
+            {{ g.user.username[0] | upper }}
+
+        </a>
     </header>
 
     <h1>Moj slovar</h1>
@@ -144,6 +150,9 @@
         {% endif %}
 
         <form method="POST" class="word-form">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
             <label>Beseda</label>
             <input name="word" required>
@@ -228,6 +237,9 @@
                 <form method="POST"
                     action="{{ url_for('delete_word', word_id=word.id) }}"
                     onsubmit="return confirm('Ali res želiš izbrisati to besedo?');">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
 
                     <button type="submit" class="delete-button">
                         Izbriši

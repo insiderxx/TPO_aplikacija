@@ -27,6 +27,9 @@
     {% if not state %}
 
         <form method="POST" class="quiz-setup">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
             <label>Izberi jezik</label>
 
@@ -137,6 +140,9 @@
             </section>
 
             <form method="POST">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
 
                 <input type="hidden"
                        name="action"
@@ -214,6 +220,9 @@
         {% endif %}
 
         <form method="POST" class="reset-quiz">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
             <button type="submit"
                     name="action"

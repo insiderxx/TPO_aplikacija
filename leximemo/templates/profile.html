@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo - Moj profil</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="home-page">
+
+<main class="home-container">
+
+    <a href="{{ url_for('home') }}"
+       class="back-link">← Nazaj</a>
+
+    <h1>Moj profil</h1>
+
+    <section class="profile-card">
+
+        <div class="large-avatar">
+            {{ g.user.username[0] | upper }}
+        </div>
+
+        <h2>{{ g.user.username }}</h2>
+
+        <p>LexiMemo uporabnik</p>
+
+    </section>
+
+    <div class="statistics-grid">
+
+        <article class="statistics-small-card">
+            <p>Vse besede</p>
+            <h2>{{ counts.total }}</h2>
+        </article>
+
+        <article class="statistics-small-card">
+            <p>Osvojene besede</p>
+            <h2>{{ counts.mastered }}</h2>
+        </article>
+
+        <article class="statistics-small-card">
+            <p>Zaporedni dnevi</p>
+            <h2>{{ streak }} dni</h2>
+        </article>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit"
+                class="primary-button">
+            Odjava
+        </button>
+
+    </form>
+
+</main>
+
+</body>
+</html>

@@ -25,6 +25,9 @@
     {% endif %}
 
     <form method="POST" class="word-form">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
 
         <label>Beseda</label>
         <input name="word"

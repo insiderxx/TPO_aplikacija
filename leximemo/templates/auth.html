@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>LexiMemo</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+
+<main class="auth-container">
+
+    <a href="{{ url_for('index') }}"
+       class="auth-logo">LexiMemo</a>
+
+    {% if mode == 'register' %}
+
+        <h1>Ustvari račun</h1>
+        <p>Tvoje besede, tvoj napredek.</p>
+
+    {% else %}
+
+        <h1>Dobrodošel nazaj!</h1>
+        <p>Nadaljuj svoje učenje.</p>
+
+    {% endif %}
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" class="auth-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="username">Uporabniško ime</label>
+
+        <input type="text"
+               id="username"
+               name="username"
+               autocomplete="username"
+               maxlength="30"
+               required>
+
+        <label for="password">Geslo</label>
+
+        <input type="password"
+               id="password"
+               name="password"
+               autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+               required>
+
+        {% if mode == 'register' %}
+
+            <label for="confirm_password">Ponovi geslo</label>
+
+            <input type="password"
+                   id="confirm_password"
+                   name="confirm_password"
+                   autocomplete="new-password"
+                   required>
+
+        {% endif %}
+
+        <button type="submit">
+
+            {% if mode == 'register' %}
+                Registracija
+            {% else %}
+                Prijava
+            {% endif %}
+
+        </button>
+
+    </form>
+
+    <div class="auth-switch">
+
+        {% if mode == 'register' %}
+
+            Že imaš račun?
+            <a href="{{ url_for('login') }}">Prijava</a>
+
+        {% else %}
+
+            Še nimaš računa?
+            <a href="{{ url_for('register') }}">Registracija</a>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+</body>
+</html>

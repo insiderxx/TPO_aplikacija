@@ -987,3 +987,125 @@ h1 {
     padding: 8px 12px;
     font-size: 13px;
 }
+
+/* PRIJAVA IN REGISTRACIJA */
+
+.auth-page {
+    background-color: #130e0e;
+    color: white;
+}
+
+.auth-container {
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 60px 28px;
+}
+
+.auth-logo {
+    display: inline-block;
+    color: #f58370;
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 50px;
+}
+
+.auth-container h1 {
+    font-size: 42px;
+}
+
+.auth-container > p {
+    color: #ffe3dc;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 35px;
+}
+
+.auth-form label {
+    color: #ffe3dc;
+    font-size: 15px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #785c58;
+    border-radius: 16px;
+    background-color: #211717;
+    color: white;
+    font-size: 17px;
+    margin-bottom: 10px;
+    outline-color: #f58370;
+}
+
+.auth-form button {
+    background-color: #f58370;
+    color: #130e0e;
+    border: none;
+    border-radius: 30px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.auth-switch {
+    margin-top: 30px;
+    text-align: center;
+    color: #ffe3dc;
+}
+
+.auth-switch a {
+    color: #f58370;
+    font-weight: bold;
+}
+
+
+/* MOJ PROFIL */
+
+.profile-icon {
+    text-decoration: none;
+    color: #701510;
+}
+
+.profile-card {
+    background-color: #fff1ed;
+    border-radius: 28px;
+    text-align: center;
+    padding: 30px 20px;
+    margin-bottom: 24px;
+}
+
+.large-avatar {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background-color: #f58370;
+    color: #701510;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 48px;
+    font-weight: bold;
+}
+
+.profile-card h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.profile-card p {
+    color: #785c58;
+}
+

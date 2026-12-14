@@ -17,7 +17,13 @@
 
         <header class="home-header">
             <span class="menu-icon">☰</span>
-            <div class="profile-icon">L</div>
+            <a href="{{ url_for('profile') }}"
+               class="profile-icon"
+               title="Moj profil">
+
+                {{ g.user.username[0] | upper }}
+
+            </a>
         </header>
 
         <h1>Tvoje učenje</h1>
