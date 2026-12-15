@@ -56,6 +56,5 @@ print(db.list_words(conn))
 | US13 najtežje besede | `stats.hardest_words` |
 | US14 besede za današnjo vajo | `stats.count_due_words` |
 
-Stopnje in razmiki ponavljanja (`INTERVAL_DAYS` v `review.py`) so predlog, ki ga lahko skupina spremeni.
 
-Stolpci `level`, `next_review`, `wrong_count` in tabela `reviews` so že v bazi za ponavljanje (A22) in statistiko (A23).
+
