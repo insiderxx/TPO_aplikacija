@@ -29,7 +29,7 @@
 
             <div class="due-count">
                 <strong>{{ due_words }}</strong>
-                <span>besed čaka nate</span>
+                <span>{{ due_words|sl("beseda", "besedi", "besede", "besed") }} za ponavljanje</span>
             </div>
 
             <hr>
@@ -48,10 +48,10 @@
 
             <p>Zaporedni dnevi</p>
 
-            <h2>{{ streak }} dni niza</h2>
+            <h2>{{ streak }} {{ streak|sl("dan", "dneva", "dnevi", "dni") }} niza</h2>
 
             <div class="word-counter">
-                {{ total_words }} besed v slovarju
+                {{ total_words }} {{ total_words|sl("beseda", "besedi", "besede", "besed") }} v slovarju
             </div>
 
         </section>

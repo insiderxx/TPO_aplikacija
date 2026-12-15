@@ -45,7 +45,7 @@
 
         <h2>{{ reviewed }}</h2>
 
-        <span>odgovorov</span>
+       <span>{{ reviewed|sl("odgovor", "odgovora", "odgovori", "odgovorov") }}</span>
 
         <div class="activity-chart">
 
@@ -107,7 +107,7 @@
 
         <article class="statistics-small-card">
             <p>Serija dni</p>
-            <h2>{{ streak }} dni</h2>
+            <h2>{{ streak }} {{ streak|sl("dan", "dneva", "dnevi", "dni") }}</h2>
         </article>
 
         <article class="statistics-small-card">
@@ -140,7 +140,7 @@
                     <p>{{ word.translation }}</p>
                 </div>
 
-                <span>{{ word.wrong_count }} napak</span>
+                <span>{{ word.wrong_count }} {{ word.wrong_count|sl("napaka", "napaki", "napake", "napak") }}</span>
 
             </article>
 

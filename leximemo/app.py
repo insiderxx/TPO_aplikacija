@@ -31,7 +31,20 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax"
 )
+@app.template_filter("sl")
+def slovenian_plural(n, one, two, few, many):
+    """ pravilno sklanjanje glede na število n.
+    """
+    n = int(n)
+    rest = n % 100          # npr. 101 -> 1, 112 -> 12
 
+    if rest == 1:
+        return one          # 1 beseda
+    if rest == 2:
+        return two          # 2 besedi
+    if rest in (3, 4):
+        return few          # 3 besede
+    return many             # 0, 5, 6 ... besed
 quiz_sessions = {}
 
 @app.template_global()
