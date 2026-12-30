@@ -18,6 +18,7 @@
     <a href="{{ url_for('index') }}"
        class="auth-logo">LexiMemo</a>
 
+    {# ista stran za prijavo in registracijo, mode pove katera je #}
     {% if mode == 'register' %}
 
         <h1>Ustvari račun</h1>
@@ -30,10 +31,12 @@
 
     {% endif %}
 
+    {# ce je napaka (npr. napacno geslo), jo pokazemo #}
     {% if error %}
         <div class="error-message">{{ error }}</div>
     {% endif %}
 
+    {# obrazec. csrf_token je skrit zeton, brez njega app.py zavrne zahtevek #}
     <form method="POST" class="auth-form">
 
         <input type="hidden"

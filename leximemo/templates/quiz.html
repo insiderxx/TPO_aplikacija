@@ -25,6 +25,7 @@
         <p class="error-message">{{ error }}</p>
     {% endif %}
 
+    {# kviz se ni zacet: izberemo jezik in vrsto kviza #}
     {% if not state %}
 
         <form method="POST" class="quiz-setup">
@@ -44,6 +45,7 @@
 
             </select>
 
+            {# kviz 1: izbira pravega prevoda #}
             <section class="quiz-mode-card choice-card">
 
                 <h2>Izbira prevoda</h2>
@@ -61,6 +63,7 @@
 
             </section>
 
+            {# kviz 2: vpisovanje besede #}
             <section class="quiz-mode-card typed-card">
 
                 <h2>Vpisovanje</h2>
@@ -88,6 +91,7 @@
 
     {% else %}
 
+        {# povratna informacija za prejsnji odgovor (pravilno/narobe) #}
         {% if state.feedback %}
 
             <div class="quiz-feedback
@@ -108,6 +112,7 @@
 
         {% endif %}
 
+        {# kviz tece: pokazemo trenutno vprasanje #}
         {% if question %}
 
             <div class="quiz-progress">
@@ -190,6 +195,7 @@
 
         {% elif result %}
 
+            {# kviz je konec: rezultat #}
             <section class="quiz-result">
 
                 <h2>Kviz je končan!</h2>
@@ -220,6 +226,7 @@
 
         {% endif %}
 
+        {# gumb za ponastavitev kviza #}
         <form method="POST" class="reset-quiz">
             <input type="hidden"
                    name="csrf_token"

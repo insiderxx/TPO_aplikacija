@@ -1266,3 +1266,57 @@ h1 {
     font-size: 10px;
 }
 
+
+
+/* STATISTIKA: izbira jezika in besede po stopnjah */
+
+.statistics-language {
+    margin-bottom: 16px;
+}
+
+.statistics-language select {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 25px;
+    background-color: #fff1ed;
+    color: #701510;
+    font-size: 16px;
+}
+
+.levels-card {
+    background-color: #fff1ed;
+    border-radius: 28px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.levels-card p {
+    color: #785c58;
+    margin: 0 0 16px;
+}
+
+.levels-chart {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.level-column {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.level-column small {
+    display: block;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.levels-hint {
+    display: block;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #785c58;
+}

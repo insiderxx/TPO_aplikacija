@@ -1,4 +1,3 @@
-"""Testi za review.py (Leitnerjev sistem). Ustrezajo zgodbama US7 in US8."""
 from datetime import date, timedelta
 
 import pytest
@@ -6,7 +5,7 @@ import pytest
 import db
 import review
 
-DAY = date(2026, 12, 1)  # fiksen "današnji" datum, da so testi ponovljivi
+DAY = date(2026, 12, 1)  # fiksen "danasnji" datum, da so testi ponovljivi
 
 
 @pytest.fixture
@@ -24,7 +23,7 @@ def _row(conn, wid):
     return dict(conn.execute("SELECT * FROM words WHERE id = ?", (wid,)).fetchone())
 
 
-# ---- US7: dnevno ponavljanje ----
+# US7: dnevno ponavljanje
 
 def test_new_word_is_due_immediately(conn):
     wid = _word(conn)
@@ -34,13 +33,13 @@ def test_new_word_is_due_immediately(conn):
 
 def test_no_due_words_returns_empty_list(conn):
     wid = _word(conn)
-    review.record_answer(conn, wid, True, today=DAY)  # naslednje ponavljanje je čez 2 dni
+    review.record_answer(conn, wid, True, today=DAY)  # naslednje ponavljanje je cez 2 dni
     assert review.get_due_words(conn, today=DAY) == []
 
 
 def test_word_becomes_due_when_date_is_reached(conn):
     wid = _word(conn)
-    review.record_answer(conn, wid, True, today=DAY)  # stopnja 2, čez 2 dni
+    review.record_answer(conn, wid, True, today=DAY)  # stopnja 2, cez 2 dni
     assert review.get_due_words(conn, today=DAY + timedelta(days=1)) == []
     assert [w["id"] for w in review.get_due_words(conn, today=DAY + timedelta(days=2))] == [wid]
 
@@ -65,7 +64,7 @@ def test_due_words_can_be_filtered_by_language(conn):
     assert [w["id"] for w in review.get_due_words(conn, today=date.today(), language="nemščina")] == [de]
 
 
-# ---- US8: ocena odgovora in stopnja ----
+#  US8: ocena odgovora in stopnja
 
 def test_correct_answer_raises_level_and_sets_next_review(conn):
     wid = _word(conn)

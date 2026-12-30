@@ -1,4 +1,3 @@
-"""Testi za quiz.py. Ustrezajo zgodbama US9 (izbira prevoda) in US10 (vpisovanje)."""
 import random
 
 import pytest
@@ -16,12 +15,12 @@ def conn():
 
 @pytest.fixture
 def rng():
-    # Fiksno seme: naključje je vsakič enako, zato so testi ponovljivi.
+    # fiksno seme: nakljucje je vsakic enako, zato so testi ponovljivi.
     return random.Random(1)
 
 
+# pomozna funkcija: v slovar doda vec parov (beseda, prevod)
 def _fill(conn, pairs, language="angleščina"):
-    """Pomožna funkcija: v slovar doda več parov (beseda, prevod)."""
     for word, translation in pairs:
         db.add_word(conn, word, translation, language)
 
@@ -29,7 +28,7 @@ def _fill(conn, pairs, language="angleščina"):
 PAIRS = [("house", "hiša"), ("dog", "pes"), ("tree", "drevo"), ("water", "voda"), ("sun", "sonce")]
 
 
-# ---- US9: kviz izbire prevoda ----
+# US9: kviz izbire prevoda
 
 def test_choice_quiz_is_built_from_users_words(conn, rng):
     _fill(conn, PAIRS)
@@ -51,7 +50,7 @@ def test_choice_quiz_respects_number_of_questions(conn, rng):
 
 
 def test_choice_quiz_with_few_words_has_fewer_options(conn, rng):
-    _fill(conn, PAIRS[:2])  # samo dve besedi: ena pravilna + ena napačna
+    _fill(conn, PAIRS[:2])  # samo dve besedi: ena pravilna + ena napacna
     questions = quiz.build_choice_quiz(conn, "angleščina", rng=rng)
     assert all(len(q["options"]) == 2 for q in questions)
 
@@ -70,7 +69,7 @@ def test_choice_quiz_only_uses_words_of_requested_language(conn, rng):
 
 
 def test_choice_quiz_with_identical_translations_cannot_be_built(conn, rng):
-    _fill(conn, [("big", "velik"), ("large", "velik")])  # enak prevod: ni napačnih odgovorov
+    _fill(conn, [("big", "velik"), ("large", "velik")])  # enak prevod: ni napacnih odgovorov
     with pytest.raises(quiz.NotEnoughWordsError):
         quiz.build_choice_quiz(conn, "angleščina", rng=rng)
 
@@ -83,7 +82,7 @@ def test_check_choice_answer(conn, rng):
     assert quiz.check_choice_answer(q, wrong) is False
 
 
-# ---- US10: kviz vpisovanja ----
+# US10: kviz vpisovanja
 
 def test_typed_quiz_shows_translation_and_expects_word(conn, rng):
     _fill(conn, PAIRS)
@@ -112,15 +111,15 @@ def test_typed_answer_wrong(typed):
 
 
 def test_typed_answer_requires_correct_special_characters():
-    assert quiz.check_typed_answer({"correct": "čaj"}, "ČAJ") is True   # velike črke so vseeno
-    assert quiz.check_typed_answer({"correct": "čaj"}, "caj") is False  # strešica mora biti
+    assert quiz.check_typed_answer({"correct": "čaj"}, "ČAJ") is True   # velike crke so vseeno
+    assert quiz.check_typed_answer({"correct": "čaj"}, "caj") is False  # stresica mora biti
 
 
 def test_typed_answer_with_inner_spaces_is_normalized():
     assert quiz.check_typed_answer({"correct": "ice cream"}, "ice    cream") is True
 
 
-# ---- Rezultat kviza ----
+# Rezultat kviza
 
 def test_score_counts_correct_answers():
     assert quiz.score([True, False, True, True]) == {"correct": 3, "total": 4, "percent": 75}

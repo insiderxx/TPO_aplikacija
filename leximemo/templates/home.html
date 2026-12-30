@@ -15,6 +15,7 @@
 
     <main class="home-container">
 
+        {# vkljuci skupen meni zgoraj #}
         {% include 'header.html' %}
 
         <h1>Tvoje učenje</h1>
@@ -23,6 +24,7 @@
             <span class="active-tab">Danes</span>
         </div>
 
+        {# kartica: koliko besed je danes za ponavljanje + gumb za zacetek #}
         <section class="review-card">
 
             <p>Današnje ponavljanje</p>
@@ -44,6 +46,7 @@
 
         </section>
 
+        {# kartica: serija dni zapored in stevilo besed v slovarju #}
         <section class="streak-card">
 
             <p>Zaporedni dnevi</p>
@@ -56,6 +59,7 @@
 
         </section>
 
+        {# spodnja navigacija: domov, slovar, kviz, statistika #}
         <nav class="bottom-nav">
             <a href="{{ url_for('home') }}"
                class="nav-active">⌂</a>

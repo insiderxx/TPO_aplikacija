@@ -1,60 +1,46 @@
-# TPO_aplikacija
 # LexiMemo
 
-Aplikacija za učenje jezikov z osebnim slovarjem (projekt pri predmetu TPO).
+Spletna aplikacija za učenje tujih jezikov z osebnim slovarjem. Projekt pri predmetu Tehnologija programske opreme (UL FRI), 2026/2027.
+
+Besede iz knjig, filmov in serij shraniš skupaj s prevodom in primerom. Aplikacija ti vsak dan ponudi besede za ponavljanje (Leitnerjev sistem), pripravi kvize in pokaže statistiko napredka.
+
+## Ekipa
+
+Irna Nuhić, Siniša Savić, Marija Trpkova, Vuk Jevtić
+
+## Zagon
+
+```
+pip install -r requirements.txt
+cd leximemo
+python app.py
+```
+
+Nato v brskalniku odpri http://127.0.0.1:5000, se registriraj in lahko začneš z dodajanjem besed. 
+
+Podatki se shranjujejo v mapo `leximemo/instance` (nastane sama ob prvem zagonu in ni v gitu).
+
+## Kaj aplikacija zna
+
+- registracija in prijava (vsak uporabnik ima svoj slovar)
+- slovar: dodajanje, urejanje, brisanje, iskanje in filtri (jezik, kategorija, izvor)
+- dnevno ponavljanje po Leitnerjevem sistemu (stopnje 1–5)
+- kvizi: izbira prevoda in vpisovanje
+- statistika: aktivnost po dnevih, serija dni, uspešnost, besede po stopnjah, najtežje besede
 
 ## Zgradba mape
 
 ```
 leximemo/
-├── db.py              # baza SQLite in upravljanje slovarja (A21)
-├── review.py          # ponavljanje po Leitnerjevem sistemu (A22)
-├── quiz.py            # kvizi: izbira prevoda in vpisovanje (A22)
-├── stats.py           # statistika napredka (A23)
-├── conftest.py        # prazna datoteka, da pytest najde db.py
-└── tests/
-    ├── test_db.py     # testi slovarja
-    ├── test_review.py # testi ponavljanja
-    ├── test_quiz.py   # testi kvizov
-    └── test_stats.py  # testi statistike
+├── app.py          # spletna aplikacija (Flask)
+├── accounts.py     # računi: registracija in prijava
+├── db.py           # baza SQLite in slovar
+├── review.py       # ponavljanje po Leitnerjevem sistemu
+├── quiz.py         # kvizi
+├── stats.py        # statistika
+├── templates/      # HTML strani
+├── static/         # CSS
+└── test/           # avtomatski testi
 ```
 
-## Zagon testov
-
-```
-pip install pytest
-python -m pytest -q
-```
-
-## Hiter preizkus v Pythonu
-
-```python
-import db
-conn = db.connect("leximemo.db")          # ustvari datoteko z bazo
-db.add_word(conn, "house", "hiša", "angleščina", source_title="Friends", source_kind="film")
-print(db.list_words(conn))
-```
-
-## Kaj je narejeno
-
-| Zgodba | Funkcija |
-|---|---|
-| US1 dodajanje | `add_word` (obvezni polji, opozorilo ob podvojeni besedi) |
-| US2a urejanje | `update_word` |
-| US2b brisanje | `delete_word` |
-| US3 iskanje | `list_words(query=...)` |
-| US4 jeziki | `list_words(language=...)`, `list_languages` |
-| US5 izvor | `add_word(source_title, source_kind)`, `list_words(source_title=...)` |
-| US6 kategorije | `list_words(category=...)`, `list_categories` |
-| US15 pregled | `list_words()` |
-| US7 dnevno ponavljanje | `review.get_due_words` |
-| US8 ocena odgovora | `review.record_answer` (pravilno: stopnja +1, napačno: nazaj na 1) |
-| US9 kviz izbire prevoda | `quiz.build_choice_quiz`, `quiz.check_choice_answer` |
-| US10 kviz vpisovanja | `quiz.build_typed_quiz`, `quiz.check_typed_answer` |
-| US11 število in osvojene besede | `stats.word_counts` |
-| US12 serija dni | `stats.practice_streak` |
-| US13 najtežje besede | `stats.hardest_words` |
-| US14 besede za današnjo vajo | `stats.count_due_words` |
-
-
-
+Podrobnejši opis je v tehnični dokumentaciji, navodila za uporabo pa v dokumentu z navodili :)

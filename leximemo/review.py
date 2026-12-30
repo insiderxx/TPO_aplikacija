@@ -1,32 +1,22 @@
-"""LexiMemo: ponavljanje po Leitnerjevem sistemu (aktivnost A22, del brez vmesnika).
-
-Pravila:
-- Vsaka beseda ima stopnjo znanja od 1 do MAX_LEVEL (nova beseda začne na 1).
-- Pravilen odgovor: stopnja +1 (največ MAX_LEVEL), naslednje ponavljanje je čez toliko dni,
-  kolikor določa nova stopnja.
-- Napačen odgovor: stopnja nazaj na 1, napake besede se povečajo za 1.
-- Beseda na najvišji stopnji se šteje za "osvojeno" (za statistiko v A23).
-"""
+# ponavljanje po leitnerju: stopnje 1-5, pravilen odgovor gre gor, napacen nazaj na 1
+# timedelta rabimo za racunanje datuma naslednjega ponavljanja (danes + n dni)
 from datetime import date, timedelta
 
 MAX_LEVEL = 5
 
-# Razmik do naslednjega ponavljanja (v dnevih) glede na stopnjo.
-# To je predlog; skupina ga lahko spremeni, ne da bi se spremenilo ostalo.
+# stopnja -> koliko dni cakamo do naslednjega ponavljanja
 INTERVAL_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14}
 
-DEFAULT_DAILY_LIMIT = 20  # koliko besed največ pokaže dnevna vaja
+# vec kot toliko besed na dan ne pokaze, da ne postane preveliko
+DEFAULT_DAILY_LIMIT = 20  # koliko besed najvec pokaze dnevna vaja
 
 
 def is_mastered(level):
-    """Beseda je osvojena, ko doseže najvišjo stopnjo."""
     return level >= MAX_LEVEL
 
 
+# besede za danasnje ponavljanje : tiste, ki jim je datum ponavljanja danes ali ze mimo
 def get_due_words(conn, today=None, language=None, limit=DEFAULT_DAILY_LIMIT):
-    """Besede za današnje ponavljanje (US7): tiste, ki jim je datum ponavljanja danes ali že mimo.
-    Najprej pridejo besede z nižjo stopnjo (težje), nato tiste, ki čakajo najdlje.
-    Če ni nobene, vrne prazen seznam (vmesnik pokaže obvestilo)."""
     today = (today or date.today()).isoformat()
     sql = (
         "SELECT w.id, w.word, w.translation, w.example, l.name AS language, w.level, w.next_review"
@@ -37,14 +27,14 @@ def get_due_words(conn, today=None, language=None, limit=DEFAULT_DAILY_LIMIT):
     if language:
         sql += " AND l.name = ?"
         params.append(language)
+    # najprej tezje besede (nizka stopnja), potem tiste ki cakajo najdlje
     sql += " ORDER BY w.level ASC, w.next_review ASC, w.id ASC LIMIT ?"
     params.append(limit)
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
+# shrani odgovor: premakne besedo gor/dol po stopnjah in zapise v reviews (za statistiko)
 def record_answer(conn, word_id, correct, today=None):
-    """Zabeleži odgovor na besedo (US8): posodobi stopnjo in datum naslednjega ponavljanja
-    ter shrani rezultat vaje. Vrne novo stopnjo in datum."""
     today = today or date.today()
     row = conn.execute("SELECT level FROM words WHERE id = ?", (word_id,)).fetchone()
     if row is None:
@@ -54,6 +44,7 @@ def record_answer(conn, word_id, correct, today=None):
         new_level = min(row["level"] + 1, MAX_LEVEL)
         conn.execute("UPDATE words SET level = ?, next_review = ? WHERE id = ?",
                      (new_level, (today + timedelta(days=INTERVAL_DAYS[new_level])).isoformat(), word_id))
+    # narobe: nazaj na 1 in dodamo napako (za najtezje besede)
     else:
         new_level = 1
         conn.execute("UPDATE words SET level = 1, next_review = ?, wrong_count = wrong_count + 1 WHERE id = ?",

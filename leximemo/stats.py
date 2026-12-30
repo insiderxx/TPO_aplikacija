@@ -1,32 +1,16 @@
-"""LexiMemo: statistika napredka (aktivnost A23, del brez vmesnika).
-
-Funkcije v tem modulu samo IZRAČUNAJO številke iz baze. Prikaz na zaslonu je naloga vmesnika.
-
-Pokrivajo zgodbe:
-  US11: število besed in število osvojenih besed      -> word_counts
-  US12: serija zaporednih dni vadbe                   -> practice_streak
-  US13: najtežje besede (največ napak)                -> hardest_words
-  US14: število besed za današnje ponavljanje         -> count_due_words
-"""
+# statistika: stevila iz baze, prikaz je v app.py
 from datetime import date, timedelta
 
-import review  # od tam vzamemo MAX_LEVEL: beseda je osvojena, ko doseže najvišjo stopnjo
+import review  # od tam vzamemo MAX_LEVEL: beseda je osvojena, ko doseze najvisjo stopnjo
 
-# Koliko najtežjih besed pokažemo (US13).
 HARDEST_LIMIT = 10
 
 
+# vrne koliko besed imas in koliko jih je osvojenih
 def word_counts(conn, language=None):
-    """Vrne skupno število besed in število osvojenih besed (US11).
-
-    Če podamo jezik, štejemo samo besede v tem jeziku; sicer vse.
-    Primer rezultata: {"total": 40, "mastered": 12}
-    """
-    # Osnovni SQL: štejemo vrstice v tabeli words. Jezik je v ločeni tabeli (languages),
-    # zato tabeli povežemo (JOIN) čez language_id.
     sql = (
         "SELECT COUNT(*) AS total,"
-        # SUM(...) sešteje, koliko besed ima stopnjo >= najvišja. Pogoj v SQL vrne 1 ali 0.
+        # SUM(...) sesteje, koliko besed ima stopnjo >= najvisja, Pogoj v SQL vrne 1 ali 0
         " COALESCE(SUM(w.level >= ?), 0) AS mastered"
         " FROM words w JOIN languages l ON l.id = w.language_id WHERE 1 = 1"
     )
@@ -36,29 +20,16 @@ def word_counts(conn, language=None):
         params.append(language)
 
     row = conn.execute(sql, params).fetchone()
-    # COALESCE(..., 0) zgoraj poskrbi, da pri praznem slovarju dobimo 0 in ne None.
     return {"total": row["total"], "mastered": row["mastered"]}
 
 
+# racuna serijo dni zapored, ko si vadil
 def practice_streak(conn, today=None):
-    """Serija zaporednih dni vadbe (US12).
-
-    Pravila:
-      - Dan se šteje kot "vadil si", če je ta dan vsaj en zapis v tabeli reviews.
-        Če si ta dan odgovoril na 20 besed, se dan vseeno šteje samo enkrat.
-      - Če si vadil danes, štejemo nazaj od danes.
-      - Če danes še nisi vadil, a si včeraj, serija še velja (današnji dan še ni mimo)
-        in štejemo nazaj od včeraj.
-      - Če nisi vadil niti danes niti včeraj, je serija 0 (dan je bil izpuščen).
-    """
     today = today or date.today()
 
-    # DISTINCT: vsak datum samo enkrat. Datume pretvorimo iz besedila v date objekte,
-    # nato jih shranimo v množico (set), ker je v njej iskanje "ali je ta dan notri" hitro.
     rows = conn.execute("SELECT DISTINCT reviewed_at FROM reviews").fetchall()
     practiced_days = {date.fromisoformat(r["reviewed_at"]) for r in rows}
 
-    # Določimo, od kje začnemo šteti nazaj.
     if today in practiced_days:
         day = today
     elif (today - timedelta(days=1)) in practiced_days:
@@ -66,7 +37,7 @@ def practice_streak(conn, today=None):
     else:
         return 0  # serija je prekinjena
 
-    # Štejemo, koliko zaporednih dni nazaj je v množici. Ko naletimo na dan brez vadbe, se ustavimo.
+    # stejemo, koliko zaporednih dni nazaj je v mnozici, Ko naletimo na dan brez vadbe, se ustavimo
     streak = 0
     while day in practiced_days:
         streak += 1
@@ -74,13 +45,8 @@ def practice_streak(conn, today=None):
     return streak
 
 
+# besede kjer si naredil najvec napak
 def hardest_words(conn, limit=HARDEST_LIMIT, language=None):
-    """Najtežje besede: tiste z največ napakami (US13), od največ do najmanj napak.
-
-    - Vključimo samo besede, pri katerih je bila vsaj ena napaka (beseda brez napak ni težka).
-    - Če je takih besed manj kot limit, vrnemo vse.
-    - Pri enakem številu napak so besede razvrščene po abecedi, da je vrstni red vedno enak.
-    """
     sql = (
         "SELECT w.id, w.word, w.translation, l.name AS language, w.wrong_count"
         " FROM words w JOIN languages l ON l.id = w.language_id"
@@ -90,19 +56,14 @@ def hardest_words(conn, limit=HARDEST_LIMIT, language=None):
     if language:
         sql += " AND l.name = ?"
         params.append(language)
-    # ORDER BY wrong_count DESC: največ napak prve. LIMIT: največ toliko vrstic.
+    # ORDER BY wrong_count DESC: najvec napak prve, LIMIT: najvec toliko vrstic
     sql += " ORDER BY w.wrong_count DESC, w.word ASC LIMIT ?"
     params.append(limit)
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
+# koliko besed je danes na vrsti (za domaci zaslon)
 def count_due_words(conn, today=None, language=None):
-    """Koliko besed čaka na ponavljanje danes (US14, domači zaslon).
-
-    To je skupno število besed, ki so na vrsti. Dnevna vaja (review.get_due_words)
-    jih pokaže največ review.DEFAULT_DAILY_LIMIT, zato lahko vmesnik pokaže
-    min(count_due_words(...), review.DEFAULT_DAILY_LIMIT).
-    """
     today = (today or date.today()).isoformat()  # v bazi so datumi shranjeni kot besedilo YYYY-MM-DD
     sql = (
         "SELECT COUNT(*) AS n FROM words w JOIN languages l ON l.id = w.language_id"
@@ -114,21 +75,29 @@ def count_due_words(conn, today=None, language=None):
         params.append(language)
     return conn.execute(sql, params).fetchone()["n"]
 
-def daily_activity(conn, days=7, today=None):
-    """Vrne število odgovorov za vsak dan izbranega obdobja."""
+# vrne stevilo odgovorov za vsak dan izbranega obdobja
+def daily_activity(conn, days=7, today=None, language=None):
 
     today = today or date.today()
     start = today - timedelta(days=days - 1)
 
-    rows = conn.execute(
-        """
-        SELECT reviewed_at, COUNT(*) AS n
-        FROM reviews
-        WHERE reviewed_at BETWEEN ? AND ?
-        GROUP BY reviewed_at
-        """,
-        (start.isoformat(), today.isoformat())
-    ).fetchall()
+    # osnovni sql: reviews se veze na words, ker jezik ni v reviews ampak pri besedi
+    sql = (
+        "SELECT r.reviewed_at, COUNT(*) AS n"
+        " FROM reviews r"
+        " JOIN words w ON w.id = r.word_id"
+        " JOIN languages l ON l.id = w.language_id"
+        " WHERE r.reviewed_at BETWEEN ? AND ?"
+    )
+    params = [start.isoformat(), today.isoformat()]
+
+    # ce je izbran jezik, dodamo se ta pogoj (sicer pustimo vse jezike)
+    if language:
+        sql += " AND l.name = ?"
+        params.append(language)
+
+    sql += " GROUP BY r.reviewed_at"
+    rows = conn.execute(sql, params).fetchall()
 
     counts = {
         row["reviewed_at"]: row["n"]
@@ -148,17 +117,23 @@ def daily_activity(conn, days=7, today=None):
     return activity
 
 
-def answer_counts(conn):
-    """Vrne število pravilnih in napačnih odgovorov."""
+# vrne stevilo pravilnih in napacnih odgovorov (po zelji samo za en jezik)
+def answer_counts(conn, language=None):
 
-    row = conn.execute(
-        """
-        SELECT
-            COUNT(*) AS total,
-            COALESCE(SUM(correct), 0) AS correct
-        FROM reviews
-        """
-    ).fetchone()
+    sql = (
+        "SELECT COUNT(*) AS total,"
+        " COALESCE(SUM(r.correct), 0) AS correct"
+        " FROM reviews r"
+        " JOIN words w ON w.id = r.word_id"
+        " JOIN languages l ON l.id = w.language_id"
+        " WHERE 1 = 1"
+    )
+    params = []
+    if language:
+        sql += " AND l.name = ?"
+        params.append(language)
+
+    row = conn.execute(sql, params).fetchone()
 
     total = row["total"]
     correct = row["correct"]
@@ -167,6 +142,30 @@ def answer_counts(conn):
         "total": total,
         "correct": correct,
         "wrong": total - correct,
+        # pazi: ce ni odgovorov, ne delimo z 0
         "percent": round(correct / total * 100)
                    if total else 0
     }
+
+
+# koliko besed je na posamezni stopnji (1 do MAX_LEVEL)
+def level_distribution(conn, language=None):
+    result = {level: 0 for level in range(1, review.MAX_LEVEL + 1)}
+
+    sql = (
+        "SELECT w.level AS level, COUNT(*) AS n"
+        " FROM words w JOIN languages l ON l.id = w.language_id"
+        " WHERE 1 = 1"
+    )
+    params = []
+    if language:
+        sql += " AND l.name = ?"
+        params.append(language)
+    sql += " GROUP BY w.level"
+
+    for row in conn.execute(sql, params).fetchall():
+        # varnost: ce bi bila v bazi stopnja izven 1..MAX, je ne stejemo
+        if row["level"] in result:
+            result[row["level"]] = row["n"]
+
+    return result

@@ -1,4 +1,3 @@
-"""Testi za db.py. Vsak test ustreza kriteriju iz uporabniških zgodb (US1 do US6, US15)."""
 import pytest
 
 import db
@@ -6,12 +5,12 @@ import db
 
 @pytest.fixture
 def conn():
-    c = db.connect(":memory:")  # baza v pomnilniku, vsak test začne s prazno
+    c = db.connect(":memory:")  # baza v pomnilniku, vsak test zacne s prazno
     yield c
     c.close()
 
 
-# ---- US1: dodajanje besede ----
+# US1: dodajanje besede
 
 def test_add_word_appears_in_list(conn):
     db.add_word(conn, "house", "hiša", "angleščina", example="This is my house.", category="dom")
@@ -21,7 +20,7 @@ def test_add_word_appears_in_list(conn):
     assert words[0]["translation"] == "hiša"
     assert words[0]["language"] == "angleščina"
     assert words[0]["category"] == "dom"
-    assert words[0]["level"] == 1  # nova beseda začne na prvi stopnji
+    assert words[0]["level"] == 1  # nova beseda zacne na prvi stopnji
 
 
 @pytest.mark.parametrize("word,translation,language", [
@@ -33,7 +32,7 @@ def test_add_word_appears_in_list(conn):
 def test_add_word_requires_word_translation_language(conn, word, translation, language):
     with pytest.raises(ValueError):
         db.add_word(conn, word, translation, language)
-    assert db.list_words(conn) == []  # nič se ne shrani
+    assert db.list_words(conn) == []  # nic se ne shrani
 
 
 def test_add_duplicate_word_same_language_is_rejected(conn):
@@ -49,7 +48,7 @@ def test_same_word_in_different_language_is_allowed(conn):
     assert len(db.list_words(conn)) == 2
 
 
-# ---- US2a: urejanje besede ----
+# US2a: urejanje besede
 
 def test_update_word_changes_are_saved(conn):
     wid = db.add_word(conn, "hous", "hiša", "angleščina")
@@ -92,7 +91,7 @@ def test_delete_missing_word_raises(conn):
         db.delete_word(conn, 999)
 
 
-# ---- US3: iskanje ----
+#  US3: iskanje
 
 def test_search_matches_start_of_word_or_translation_case_insensitive(conn):
     db.add_word(conn, "house", "hiša", "angleščina")
@@ -100,7 +99,7 @@ def test_search_matches_start_of_word_or_translation_case_insensitive(conn):
     db.add_word(conn, "tree", "drevo", "angleščina")
     assert {w["word"] for w in db.list_words(conn, query="HO")} == {"house", "horse"}
     assert {w["word"] for w in db.list_words(conn, query="dre")} == {"tree"}   # po prevodu
-    assert {w["word"] for w in db.list_words(conn, query="ouse")} == set()     # samo začetek
+    assert {w["word"] for w in db.list_words(conn, query="ouse")} == set()     # samo zacetek
 
 
 def test_search_without_results_returns_empty_list(conn):
@@ -113,7 +112,7 @@ def test_search_treats_percent_literally(conn):
     assert db.list_words(conn, query="%") == []
 
 
-# ---- US4: več jezikov ----
+# US4: vec jezikov
 
 def test_filter_by_language(conn):
     db.add_word(conn, "house", "hiša", "angleščina")
@@ -122,7 +121,7 @@ def test_filter_by_language(conn):
     assert db.list_languages(conn) == ["angleščina", "nemščina"]
 
 
-# ---- US5: izvor ----
+# US5: izvor
 
 def test_filter_by_source(conn):
     db.add_word(conn, "wand", "palica", "angleščina", source_title="Harry Potter", source_kind="knjiga")
@@ -137,7 +136,7 @@ def test_invalid_source_kind_is_rejected(conn):
         db.add_word(conn, "wand", "palica", "angleščina", source_title="X", source_kind="igra")
 
 
-# ---- US6: kategorije ----
+#  US6: kategorije
 
 def test_filter_by_category(conn):
     db.add_word(conn, "house", "hiša", "angleščina", category="dom")
@@ -146,7 +145,7 @@ def test_filter_by_category(conn):
     assert db.list_categories(conn) == ["dom", "živali"]
 
 
-# ---- US15: pregled seznama ----
+# US15: pregled seznama
 
 def test_list_shows_word_translation_language_and_source(conn):
     db.add_word(conn, "wand", "palica", "angleščina", source_title="Harry Potter", source_kind="knjiga")

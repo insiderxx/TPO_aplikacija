@@ -12,6 +12,7 @@ import accounts
 
 app = Flask(__name__)
 
+# mapa instance = tu se hranijo vsi podatki (baze, kljuc). ni v gitu!
 DATA_DIR = Path(app.instance_path)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -20,6 +21,7 @@ USERS_DIR.mkdir(exist_ok=True)
 
 ACCOUNTS_DATABASE = DATA_DIR / "users.db"
 
+# skrivni kljuc za podpis piskotkov. ce bi se menjal ob vsakem zagonu, bi se vsi odjavili
 SECRET_FILE = DATA_DIR / "secret.key"
 
 if not SECRET_FILE.exists():
@@ -27,14 +29,15 @@ if not SECRET_FILE.exists():
 
 app.secret_key = SECRET_FILE.read_bytes()
 
+# varnostne nastavitve piskotka: HTTPONLY = JavaScript ne more do njega, SAMESITE = ne posilja se z drugih strani
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax"
 )
+
+# pravilno sklanjanje glede na stevilo n
 @app.template_filter("sl")
 def slovenian_plural(n, one, two, few, many):
-    """ pravilno sklanjanje glede na število n.
-    """
     n = int(n)
     rest = n % 100          # npr. 101 -> 1, 112 -> 12
 
@@ -45,17 +48,20 @@ def slovenian_plural(n, one, two, few, many):
     if rest in (3, 4):
         return few          # 3 besede
     return many             # 0, 5, 6 ... besed
+# trenutni kvizi, za vsak kviz en zapis. samo v pomnilniku, ob ponovnem zagonu se pobrisejo
 quiz_sessions = {}
 
 @app.template_global()
 def csrf_token():
 
+    # csrf zascita: vsak obrazec poslje skrit zeton, da nam ne more nekdo drug poslat zahtevka v tvojem imenu
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(32)
 
     return session["csrf_token"]
 
 
+# tole se izvede pred VSAKIM zahtevkom (preveri prijavo in csrf)
 @app.before_request
 def protect_pages():
 
@@ -89,6 +95,7 @@ def protect_pages():
         return redirect(url_for("login"))
 
 
+# vrne pot do baze trenutnega userja
 def user_database():
     if g.user is None:
         abort(401)
@@ -97,11 +104,13 @@ def user_database():
 
 
 @app.route("/")
+# uvodna stran
 def index():
     return render_template("intro.html")
 
 
 @app.route("/home")
+# domaca stran: stevilo besed, serija dni, besede za danes
 def home():
     with closing(db.connect(user_database())) as conn:
         counts = stats.word_counts(conn)
@@ -117,6 +126,7 @@ def home():
     )
 
 @app.route("/dictionary", methods=["GET", "POST"])
+# slovar: izpis besed, iskanje, filtri in dodajanje nove besede
 def dictionary():
     error = None
 
@@ -143,6 +153,7 @@ def dictionary():
 
                 return redirect(url_for("dictionary"))
 
+            # napacen vnos ali beseda ze obstaja -> pokazemo napako v obrazcu (ne sesujemo strani)
             except (ValueError, db.DuplicateWordError) as e:
                 conn.rollback()
                 error = str(e)
@@ -155,6 +166,7 @@ def dictionary():
             source_title=source_title
         )
 
+        # vrsto izvora (knjiga/film) filtriramo tukaj v pythonu
         if source_kind:
             words = [
                 word for word in words
@@ -184,6 +196,7 @@ def dictionary():
     )
 
 @app.route("/dictionary/edit/<int:word_id>", methods=["GET", "POST"])
+# urejanje ene besede (stran z obrazcem)
 def edit_word(word_id):
     error = None
 
@@ -228,6 +241,7 @@ def edit_word(word_id):
         )
 
 @app.route("/dictionary/delete/<int:word_id>", methods=["POST"])
+# brisanje besede (samo POST, da je ne zbrise slucajno link)
 def delete_word(word_id):
 
     with closing(db.connect(user_database())) as conn:
@@ -239,6 +253,7 @@ def delete_word(word_id):
     return redirect(url_for("dictionary"))
 
 @app.route("/review", methods=["GET", "POST"])
+# dnevno ponavljanje: pokaze eno besedo naenkrat
 def daily_review():
     today = date.today()
 
@@ -274,6 +289,7 @@ def daily_review():
             if answer not in ("correct", "wrong"):
                 abort(400)
 
+            # ce odgovor ni za trenutno besedo (npr. dvojni klik), ga ignoriramo
             if current_word is None or current_word["id"] != word_id:
                 return redirect(url_for("daily_review"))
 
@@ -295,6 +311,7 @@ def daily_review():
     )
 
 @app.route("/quiz", methods=["GET", "POST"])
+# kvizi: izbira prevoda ali vpisovanje. stanje kviza je v quiz_sessions
 def quiz_page():
 
     token = session.get("quiz_token")
@@ -307,6 +324,7 @@ def quiz_page():
 
         if request.method == "POST":
 
+            # kaj je uporabnik naredil: zacel kviz (choice/typed), odgovoril (answer) ali ponastavil (reset)
             action = request.form.get("action")
 
             if action in ("choice", "typed"):
@@ -355,6 +373,7 @@ def quiz_page():
 
                 if (
                     index >= len(state["questions"])
+                    # ce se vprasanje ne ujema (npr. osvezitev strani), ne stejemo dvakrat
                     or submitted_index != index
                 ):
                     return redirect(url_for("quiz_page"))
@@ -432,6 +451,7 @@ def quiz_page():
     )
 
 @app.route("/statistics")
+# statistika: graf aktivnosti, napredek, uspesnost, besede po stopnjah in najtezje besede
 def statistics_page():
 
     period = request.args.get("period", "week")
@@ -443,13 +463,22 @@ def statistics_page():
 
     with closing(db.connect(user_database())) as conn:
 
-        counts = stats.word_counts(conn)
-        streak = stats.practice_streak(conn)
-        hardest = stats.hardest_words(conn)
-        due_words = stats.count_due_words(conn)
+        languages = db.list_languages(conn)
+        language = request.args.get("language", "")
 
-        activity = stats.daily_activity(conn, days)
-        answers = stats.answer_counts(conn)
+        # ce nekdo vpise jezik, ki ga ni, ga ignoriramo (da ne dobimo praznih statistik)
+        if language not in languages:
+            language = ""
+
+        counts = stats.word_counts(conn, language or None)
+        # serija dni je skupna (vadba nasploh), zato je ne filtriramo
+        streak = stats.practice_streak(conn)
+        hardest = stats.hardest_words(conn, language=language or None)
+        due_words = stats.count_due_words(conn, language=language or None)
+
+        activity = stats.daily_activity(conn, days, language=language or None)
+        answers = stats.answer_counts(conn, language or None)
+        levels = stats.level_distribution(conn, language or None)
 
     total = counts["total"]
     mastered = counts["mastered"]
@@ -463,6 +492,9 @@ def statistics_page():
         default=0
     ) or 1
 
+    # za stolpce "besede po stopnjah": najvisji stolpec = 100 % visine
+    max_level_count = max(levels.values(), default=0) or 1
+
     return render_template(
         "statistics.html",
         period=period,
@@ -475,9 +507,14 @@ def statistics_page():
         activity=activity,
         reviewed=reviewed,
         max_activity=max_activity,
-        answers=answers
+        answers=answers,
+        languages=languages,
+        selected_language=language,
+        levels=levels,
+        max_level_count=max_level_count
     )
 
+# pobrise prijavo in morebitni kviz
 def clear_login_session():
 
     quiz_sessions.pop(session.get("quiz_token"), None)
@@ -485,6 +522,7 @@ def clear_login_session():
 
 
 @app.route("/register", methods=["GET", "POST"])
+# registracija novega uporabnika
 def register():
 
     error = None
@@ -525,6 +563,7 @@ def register():
 
 
 @app.route("/login", methods=["GET", "POST"])
+# prijava
 def login():
 
     error = None
@@ -550,6 +589,7 @@ def login():
 
             return redirect(url_for("home"))
 
+        # ne povemo ali je narobe ime ali geslo (varnost)
         error = "Napačno uporabniško ime ali geslo."
 
     return render_template(
@@ -560,6 +600,7 @@ def login():
 
 
 @app.route("/logout", methods=["POST"])
+# odjava (POST, da jo ne sprozi kaksen link)
 def logout():
 
     clear_login_session()
@@ -568,6 +609,7 @@ def logout():
 
 
 @app.route("/profile")
+# profil uporabnika
 def profile():
 
     with closing(db.connect(user_database())) as conn:
@@ -580,6 +622,9 @@ def profile():
         streak=streak
     )
 
+# zagon: python app.py
 if __name__ == "__main__":
-    app.run(debug=True)
+    # debug=False = varno za predstavitev (pri napaki ne pokaze kode). ce med razvojem
+    # hoces da se server sam osvezi ob spremembah, daj debug=True
+    app.run(debug=False)
 

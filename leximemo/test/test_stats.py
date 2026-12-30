@@ -1,4 +1,3 @@
-"""Testi za stats.py. Ustrezajo zgodbam US11, US12, US13 in US14."""
 from datetime import date, timedelta
 
 import pytest
@@ -7,7 +6,7 @@ import db
 import review
 import stats
 
-DAY = date(2026, 12, 10)  # fiksen "današnji" datum, da so testi ponovljivi
+DAY = date(2026, 12, 10)  # fiksen "danasnji" datum, da so testi ponovljivi
 
 
 @pytest.fixture
@@ -21,23 +20,23 @@ def _word(conn, word, language="angleščina"):
     return db.add_word(conn, word, "prevod-" + word, language, today=DAY)
 
 
+# pomozna funkcija: besedo pripelje do najvisje stopnje (z vec pravilnimi odgovori)
 def _master(conn, wid):
-    """Pomožna funkcija: besedo pripelje do najvišje stopnje (z več pravilnimi odgovori)."""
     for _ in range(review.MAX_LEVEL):
         review.record_answer(conn, wid, True, today=DAY)
 
 
+# pomozna funkcija: zabelezi en odgovor na dolocen dan (za serijo dni)
 def _practice(conn, wid, day):
-    """Pomožna funkcija: zabeleži en odgovor na določen dan (za serijo dni)."""
     review.record_answer(conn, wid, True, today=day)
 
 
-# ---- US11: število besed in osvojene besede ----
+#  US11: stevilo besed in osvojene besede
 
 def test_counts_total_and_mastered(conn):
     a, b, _c = _word(conn, "a"), _word(conn, "b"), _word(conn, "c")
     _master(conn, a)
-    review.record_answer(conn, b, True, today=DAY)  # stopnja 2: še ni osvojena
+    review.record_answer(conn, b, True, today=DAY)  # stopnja 2: se ni osvojena
     assert stats.word_counts(conn) == {"total": 3, "mastered": 1}
 
 
@@ -60,7 +59,7 @@ def test_word_falls_out_of_mastered_after_wrong_answer(conn):
     assert stats.word_counts(conn)["mastered"] == 0
 
 
-# ---- US12: serija zaporednih dni ----
+#  US12: serija zaporednih dni
 
 def test_streak_is_zero_without_any_practice(conn):
     assert stats.practice_streak(conn, today=DAY) == 0
@@ -77,20 +76,20 @@ def test_streak_still_alive_if_only_yesterday_was_practiced(conn):
     wid = _word(conn, "a")
     _practice(conn, wid, DAY - timedelta(days=2))
     _practice(conn, wid, DAY - timedelta(days=1))
-    assert stats.practice_streak(conn, today=DAY) == 2  # danes še ni vadbe, a serija velja
+    assert stats.practice_streak(conn, today=DAY) == 2  # danes se ni vadbe, a serija velja
 
 
 def test_streak_resets_after_a_skipped_day(conn):
     wid = _word(conn, "a")
     _practice(conn, wid, DAY - timedelta(days=3))
     _practice(conn, wid, DAY - timedelta(days=2))
-    # včeraj in danes ni vadbe -> serija je prekinjena
+    # vceraj in danes ni vadbe -> serija je prekinjena
     assert stats.practice_streak(conn, today=DAY) == 0
 
 
 def test_streak_counts_gap_inside_history_correctly(conn):
     wid = _word(conn, "a")
-    _practice(conn, wid, DAY - timedelta(days=5))   # stara serija, ločena z vrzeljo
+    _practice(conn, wid, DAY - timedelta(days=5))   # stara serija, locena z vrzeljo
     _practice(conn, wid, DAY - timedelta(days=4))
     _practice(conn, wid, DAY - timedelta(days=1))
     _practice(conn, wid, DAY)
@@ -105,7 +104,7 @@ def test_several_answers_on_same_day_count_once(conn):
     assert stats.practice_streak(conn, today=DAY) == 1
 
 
-# ---- US13: najtežje besede ----
+# US13: najtezje besede
 
 def test_hardest_words_sorted_by_mistakes_descending(conn):
     a, b, c = _word(conn, "a"), _word(conn, "b"), _word(conn, "c")
@@ -152,7 +151,7 @@ def test_hardest_words_can_be_filtered_by_language(conn):
     assert [w["word"] for w in stats.hardest_words(conn, language="nemščina")] == ["Haus"]
 
 
-# ---- US14: število besed za današnje ponavljanje ----
+# US14: stevilo besed za danasnje ponavljanje
 
 def test_count_due_words_counts_new_words(conn):
     _word(conn, "a")
@@ -162,7 +161,7 @@ def test_count_due_words_counts_new_words(conn):
 
 def test_count_due_words_excludes_words_scheduled_for_later(conn):
     a, _b = _word(conn, "a"), _word(conn, "b")
-    review.record_answer(conn, a, True, today=DAY)  # a je na vrsti šele čez 2 dni
+    review.record_answer(conn, a, True, today=DAY)  # a je na vrsti sele cez 2 dni
     assert stats.count_due_words(conn, today=DAY) == 1
     assert stats.count_due_words(conn, today=DAY + timedelta(days=2)) == 2
 

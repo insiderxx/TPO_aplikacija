@@ -1,5 +1,7 @@
+{# zgornja vrstica: hamburger meni levo, ime uporabnika desno. vkljucena je na vseh straneh #}
 <header class="home-header">
 
+    {# details/summary = meni se odpre ob kliku, brez javascripta #}
     <details class="hamburger-menu">
 
         <summary class="menu-icon"
@@ -8,6 +10,7 @@
             <span class="menu-close-icon">✕</span>
         </summary>
 
+        {# povezave v meniju #}
         <nav class="menu-panel" aria-label="Glavni meni">
 
             <div class="menu-user">
@@ -51,6 +54,7 @@
 
             <hr>
 
+            {# odjava je POST obrazec (in ne link), zato mora imeti csrf zeton #}
             <form method="POST"
                   action="{{ url_for('logout') }}">
 

@@ -19,20 +19,48 @@
 
     <h1>Statistika</h1>
 
+    {# zavihka teden / mesec (povezavi z ?period=...) #}
     <div class="statistics-tabs">
 
-        <a href="{{ url_for('statistics_page', period='week') }}"
+        <a href="{{ url_for('statistics_page', period='week', language=selected_language) }}"
            class="{% if period == 'week' %}selected{% endif %}">
             Teden
         </a>
 
-        <a href="{{ url_for('statistics_page', period='month') }}"
+        <a href="{{ url_for('statistics_page', period='month', language=selected_language) }}"
            class="{% if period == 'month' %}selected{% endif %}">
             Mesec
         </a>
 
     </div>
 
+    {# izbira jezika: GET obrazec, ob spremembi se stran sama osvezi #}
+    {% if languages|length > 1 %}
+    <form method="get"
+          action="{{ url_for('statistics_page') }}"
+          class="statistics-language">
+
+        <input type="hidden" name="period" value="{{ period }}">
+
+        <select name="language" onchange="this.form.submit()">
+
+            <option value="">Vsi jeziki</option>
+
+            {% for language in languages %}
+                <option value="{{ language }}"
+                    {% if language == selected_language %}selected{% endif %}>
+                    {{ language }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <noscript><button type="submit">Prikaži</button></noscript>
+
+    </form>
+    {% endif %}
+
+    {# graf: koliko odgovorov na dan. visina stolpca = count / max * 100 % #}
     <section class="activity-card">
 
         <p>
@@ -45,7 +73,7 @@
 
         <h2>{{ reviewed }}</h2>
 
-       <span>{{ reviewed|sl("odgovor", "odgovora", "odgovori", "odgovorov") }}</span>
+        <span>{{ reviewed|sl("odgovor", "odgovora", "odgovori", "odgovorov") }}</span>
 
         <div class="activity-chart">
 
@@ -85,6 +113,7 @@
 
     </section>
 
+    {# napredek: koliko besed je osvojenih #}
     <section class="learning-progress-card">
 
         <p>Napredek slovarja</p>
@@ -103,6 +132,7 @@
 
     </section>
 
+    {# male kartice: serija, uspesnost, pravilni, napacni #}
     <div class="statistics-grid">
 
         <article class="statistics-small-card">
@@ -127,6 +157,41 @@
 
     </div>
 
+    {# besede po stopnjah 1-5: vsak stolpec = stevilo besed na tej stopnji #}
+    <section class="levels-card">
+
+        <p>Besede po stopnjah</p>
+
+        <div class="levels-chart">
+
+            {% for level, count in levels.items() %}
+
+                <div class="level-column">
+
+                    <span class="chart-count">{{ count }}</span>
+
+                    <div class="chart-bar-area">
+                        <div class="chart-bar"
+                             title="Stopnja {{ level }}: {{ count }}"
+                             style="height: {{ count / max_level_count * 100 }}%">
+                        </div>
+                    </div>
+
+                    <small>{{ level }}{% if level == 5 %} ★{% endif %}</small>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <span class="levels-hint">
+            Beseda je osvojena, ko doseže stopnjo 5 (★).
+        </span>
+
+    </section>
+
+    {# besede z najvec napakami #}
     <section class="hardest-section">
 
         <h2>Najtežje besede</h2>
